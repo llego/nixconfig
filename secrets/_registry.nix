@@ -16,6 +16,14 @@ in {
   inherit keys;
 
   secrets = with keys; {
+    yle-podcast-gotify-token = {
+      publicKeys = [crisuflix user];
+      hosts = ["crisuflix"];
+      mode = "0400";
+      owner = "root";
+      group = "root";
+    };
+
     opencode-server-env = {
       publicKeys = [crisuflix user];
       hosts = ["crisuflix"];

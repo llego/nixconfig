@@ -159,6 +159,13 @@ in {
             tls.certResolver = "hetzner";
             middlewares = ["tailnet-only"];
           };
+          yle-podcast = {
+            rule = "Host(`podcast.vpn.cri.su`)";
+            entryPoints = ["websecure"];
+            service = "yle-podcast";
+            tls.certResolver = "hetzner";
+            middlewares = ["tailnet-only"];
+          };
           homepage = {
             rule = "Host(`cri.su`)";
             entryPoints = ["websecure"];
@@ -188,6 +195,11 @@ in {
           opencode.loadBalancer.servers = [
             {
               url = "http://${net.hosts.crisuflix}:${toString net.crisuflix.opencode.port}";
+            }
+          ];
+          yle-podcast.loadBalancer.servers = [
+            {
+              url = "http://${net.hosts.crisuflix}:${toString net.crisuflix.ylePodcast.port}";
             }
           ];
           traefik-api.loadBalancer.servers = [

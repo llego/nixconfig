@@ -93,6 +93,12 @@
 
     # Crisuflix Service Ports
     crisuflix = {
+      ylePodcast.port = lib.mkOption {
+        type = lib.types.port;
+        default = 49375;
+        description = "Private Yle podcast HTTP port";
+      };
+
       opencode.port = lib.mkOption {
         type = lib.types.port;
         default = 49374;
