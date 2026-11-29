@@ -20,7 +20,6 @@ in {
     ./home-automation.nix
     ./opencode.nix
     ./../../modules/yle-podcast.nix
-    ./nat64-lab.nix
     # ./../../modules/hermes
     ./restic-backup.nix
     ./ups.nix
