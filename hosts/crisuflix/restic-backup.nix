@@ -1,7 +1,6 @@
 {
   config,
   pkgs,
-  lib,
   ...
 }: let
   # Hetzner Object Storage endpoint (Helsinki)
