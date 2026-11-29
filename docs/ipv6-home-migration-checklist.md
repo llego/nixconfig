@@ -4,7 +4,7 @@
 
 Assess whether Home can run without IPv4 while IoT remains dual-stack. Keep Home dual-stack until the important devices, services, and recovery paths have been tested and the change is explicitly approved. The IPv6-only test Wi-Fi is `crona_ipv6_test`; return devices to Home if testing disrupts normal use.
 
-The lab uses Control D DNS64 and isolated Jool NAT64 on `crisuflix`. UniFi currently blocks normally routed Home traffic to `64:ff9b::/96`; Home would need an explicit policy change and DNS64 before an IPv6-only migration. IoT normally routed NAT64 traffic remains blocked.
+The lab uses Cloudflare DNS64 and isolated Jool NAT64 on `crisuflix`. UniFi currently blocks normally routed Home traffic to `64:ff9b::/96`; Home would need an explicit policy change and DNS64 before an IPv6-only migration. IoT normally routed NAT64 traffic remains blocked. Verify the live DNS64 and firewall configuration before migration; Control D has been removed.
 
 ## Repeatable device test
 
@@ -31,9 +31,9 @@ An IPv6 address alone does not prove IPv6-only compatibility. For local discover
 
 Move devices one at a time and restore them if needed. Verify both same-network and intended cross-network discovery and control.
 
-- [ ] **Android TV:** streaming apps, updates, Jellyfin, remote control, and casting.
-- [ ] **Nest Audio:** test Music Assistant discovery and control, cross-network casting, and Tidal and AntennaPod playback. Symfonium casting passed with phone and speaker on the lab; Tidal and AntennaPod casting failed.
-- [ ] **Yamaha AVR:** Music Assistant discovery, control, playback, and wake from standby.
+- [ ] **Android TV:** now on IoT; test streaming apps, updates, Jellyfin, remote control, and casting, including from IPv6-only Home clients.
+- [ ] **Nest Audio:** now on IoT; test Music Assistant discovery and control and casting from IPv6-only Home clients, including Tidal and AntennaPod. Symfonium and Tidal casting from Home to IoT passed; this does not establish IPv6-only compatibility.
+- [ ] **Yamaha AVR:** now on IoT; Music Assistant playback works. Test discovery, control and playback from IPv6-only Home clients and wake from standby.
 - [ ] **Home Assistant Voice:** discovery, voice requests, and connectivity to Home Assistant.
 - [ ] Test casting and control from an IPv6-only client to any devices intended to remain on IoT; note whether existing firewall rules and discovery mechanisms support it.
 
@@ -68,3 +68,6 @@ Add dated entries with device, network, VPN state, test, observed result, and fo
 - 2026-11-25: With both phone and reset Nest Audio on the IPv6-only lab, Symfonium casting worked. Tidal produced a sound on the speaker but the song continued playing on the phone; retry and test both devices on Home as a baseline. VPN state was not recorded.
 - 2026-11-25: User reported that AntennaPod casting also does not work. Failure details and VPN state were not recorded.
 - 2026-11-25: With phone on the lab and Nest Audio on Home, the speaker appeared in the Cast list but selection failed in Symfonium and Tidal with Tailscale both on and off. Captured lab-to-speaker IPv6 connections to TCP 8009 succeeded but the speaker closed or reset them; the cause remains unconfirmed.
+- 2026-11-27: Nest Audio on IoT played Jellyfin music cast from Symfonium and played from Tidal with the sender on Home, after allowing the Nest to reach the local proxy over TCP 443. VPN and address-family paths were not recorded; retest from an IPv6-only client.
+- 2026-11-27: Yamaha on IoT played from Music Assistant after allowing it to reach `crisuflix` on TCP 8098. Music Assistant logged a stream request from the Yamaha. Wake from standby and control from an IPv6-only client remain untested.
+- 2026-11-27: Android TV advertised its IoT IPv4 and IPv6 addresses. UniFi DNS queried from IoT returned local IPv4 and IPv6 addresses for `jellyfin.cri.su`; Android TV Jellyfin playback and IPv6-only client control remain unverified.
