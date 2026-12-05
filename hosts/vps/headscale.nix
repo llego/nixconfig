@@ -7,6 +7,17 @@
 in {
   services.headscale = {
     enable = true;
+    # Remove this override once the pinned nixpkgs includes 0.29.8 or newer.
+    # Older Headscale reports incorrect peer capabilities to Tailscale 1.106+.
+    package = pkgs.headscale.overrideAttrs (finalAttrs: _: {
+      version = "0.29.8";
+      src = pkgs.fetchFromGitHub {
+        owner = "juanfont";
+        repo = "headscale";
+        tag = "v${finalAttrs.version}";
+        hash = "sha256-hb57o443dOI0PL0BiatIO0LjvjH5dOgjPXGNLCg8p0c=";
+      };
+    });
     address = "0.0.0.0";
     port = net.vps.headscale.port;
 

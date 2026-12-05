@@ -1,8 +1,35 @@
 # HANDOFF
 
-Last updated: 2026-11-29 18:44 UTC
+Last updated: 2026-12-05 14:57 UTC
 
 ## Current State
+
+### Private Tailnet Connectivity
+
+Deployed Headscale 0.29.8 on the VPS to fix the mixed-client capability-version
+bug: Pixel 10 uses Tailscale 1.106.3, while the VPS, laptop, and crisuflix use
+1.104.6. With Headscale 0.29.7, discovery pings worked but encrypted TSMP/ICMP
+and direct HTTPS timed out; public DNS fallback produced the intended 403.
+After the upgrade, TSMP and ICMP to the Pixel work, and the user confirmed
+Gotify in the browser and Radarr in nzb360 both work. Headscale and dependent
+services are active, the public health endpoint returns 200, private DNS and
+HTTPS work, and public access remains 403. No Headscale warnings after restart.
+
+Temporarily pinned `services.headscale.package` to 0.29.8 in
+`hosts/vps/headscale.nix` without updating the full nixpkgs input. The package
+build and its packaged tests passed, the VPS system build and config test
+passed, and the deployed closure differs only in Headscale. A consistent,
+integrity-checked SQLite backup is at
+`/var/lib/headscale/db.sqlite.pre-0.29.8-20261205T145020Z.bak` on the VPS,
+mode 0600, owned by headscale. No secrets were added to tracked files.
+
+#### Top 3 Next Actions
+
+- Monitor the Pixel's private-service access across Wi-Fi and mobile transitions.
+- Remove the temporary package override when pinned nixpkgs provides 0.29.8 or newer.
+- Continue the Yle podcast monitoring and recovery checks noted below.
+
+Blockers: None for private tailnet connectivity.
 
 ### Private Yle Podcast
 
