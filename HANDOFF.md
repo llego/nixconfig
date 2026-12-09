@@ -1,8 +1,35 @@
 # HANDOFF
 
-Last updated: 2026-12-05 14:57 UTC
+Last updated: 2026-12-09 12:58 UTC
 
 ## Current State
+
+### OpenCloud Appstorage Move
+
+Moved OpenCloud app data (37.3G, 6129 files) from `illby/appstorage/opencloud`
+to the new `veckjarvi/opencloud` dataset to relieve the smaller SSD pool. The
+new dataset inherits xattr=sa, acltype=posix, lz4 and 128K recordsize, and is
+covered by Sanoid's recursive `veckjarvi` policy. The service was already
+stopped; data was replicated with a fresh ZFS snapshot plus send/recv, verified
+by an rsync checksum dry-run with no differences, then the old dataset was
+destroyed. Compose bind sources now point at `/mnt/veckjarvi/opencloud` while
+container-internal paths remain unchanged, so the app environment needed no
+edits. The restic `opencloud-hetzner` path was updated and crisuflix rebuilt.
+`status.php` is healthy, local port 9200 and `https://cloud.cri.su` return 200,
+and a container read/write check passed. The first restic run against the new
+path completed successfully, creating snapshot `6a117532` (37.353 GiB) after a
+full read; no parent snapshot was expected because the source path changed. No
+secrets were added to tracked files.
+
+#### Top 3 Next Actions
+
+- Confirm the next scheduled opencloud-hetzner run uses the new snapshot as
+  parent and is incremental.
+- Exercise OpenCloud login, uploads and thumbnails to sanity-check HDD latency.
+- Decide whether to forget the 37 pre-move restic snapshots recorded under the
+  old path or keep them as history.
+
+Blockers: None for OpenCloud.
 
 ### Private Tailnet Connectivity
 

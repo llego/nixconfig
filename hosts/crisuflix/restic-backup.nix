@@ -88,7 +88,7 @@ in {
     # OpenCloud data backup
     opencloud-hetzner = {
       repository = "s3:${hetznerS3Endpoint}/${repoPrefix}opencloud";
-      paths = ["/mnt/illby/appstorage/opencloud"];
+      paths = ["/mnt/veckjarvi/opencloud"];
       inherit (hetznerCommonSettings) pruneOpts createWrapper timerConfig passwordFile environmentFile;
     };
   };
