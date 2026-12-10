@@ -283,5 +283,12 @@ in {
       owner = "headscale";
       group = "headscale";
     };
+    captcha-protect-turnstile = {
+      publicKeys = [vps user];
+      hosts = ["vps"];
+      mode = "0400";
+      owner = "root";
+      group = "root";
+    };
   };
 }

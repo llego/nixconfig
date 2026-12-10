@@ -39,12 +39,18 @@ in {
       config.age.secrets.desec-dns-token.path
       config.age.secrets.hetzner-dns-token-env-variable.path
       config.age.secrets.traefik-redis-env-vps.path
+      config.age.secrets.captcha-protect-turnstile.path
     ];
 
     staticConfigOptions = {
       api = {
         dashboard = true;
         insecure = true;
+      };
+
+      experimental.plugins.captcha-protect = {
+        moduleName = "github.com/libops/captcha-protect";
+        version = "v1.16.0";
       };
 
       entryPoints = {
@@ -211,6 +217,31 @@ in {
 
         middlewares = {
           tailnet-only.ipAllowList.sourceRange = ["100.64.0.0/10"];
+
+          captcha-protect-demo.plugin.captcha-protect = {
+            window = 864000;
+            protectRoutes = ["/"];
+            captchaProvider = "turnstile";
+            siteKey = "0x4AAAAAAGpHO4PNpKXsXUxz";
+            secretKey = "{{ env \"TURNSTILE_SECRET_KEY\" }}";
+            goodBots = [
+              "apple.com"
+              "archive.org"
+              "duckduckgo.com"
+              "facebook.com"
+              "instagram.com"
+              "kagibot.org"
+              "linkedin.com"
+              "msn.com"
+              "openalex.org"
+              "twitter.com"
+              "x.com"
+            ];
+            enableCommonCrawlIPCheck = "true";
+            enableGooglebotIPCheck = "true";
+            enableUptimeRobotBypass = "false";
+            logLevel = "INFO";
+          };
         };
       };
     };

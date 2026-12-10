@@ -1,8 +1,35 @@
 # HANDOFF
 
-Last updated: 2026-12-09 12:58 UTC
+Last updated: 2026-12-10 13:25 UTC
 
 ## Current State
+
+### Public Book Analysis Demo
+
+Released Book Analysis `v0.3.0` and deployed a separate demo stack on
+`crisuflix` at `/mnt/illby/docker/stacks/grimmory-demo`, with data under
+`/mnt/illby/docker/data/grimmory-demo`. The stack runs its own MariaDB 11.4.5,
+Grimmory `v3.5.1`, and analysis image `0.3.0`. Grimmory is tailnet-only at
+`100.64.10.1:6061`; the analysis backend is `100.64.10.1:8457`.
+
+The demo library has 20 Project Gutenberg EPUBs (7 English, 7 Swedish, 6
+Finnish). All 20 analyzed successfully with no failures. The public route is
+`https://book-analysis-demo.cri.su`, published through traefik-kop and protected
+by a Cloudflare Turnstile challenge using the `captcha-protect` Traefik plugin
+`v1.16.0`. The Turnstile secret is an agenix secret on the VPS; no plaintext
+secret was added to tracked files.
+
+Production Book Analysis was not deployed or changed. It remains on `latest`,
+so Watchtower may upgrade it to `0.3.0` on the next weekly run.
+
+#### Top 3 Next Actions
+
+- Confirm the Turnstile challenge and demo UI in a regular browser.
+- Decide whether the public demo should stay unauthenticated behind Turnstile
+  or receive additional access restrictions.
+- Monitor the production analysis upgrade if Watchtower applies it.
+
+Blockers: None for the demo.
 
 ### OpenCloud Appstorage Move
 
