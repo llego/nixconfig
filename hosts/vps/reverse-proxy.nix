@@ -224,21 +224,10 @@ in {
             captchaProvider = "turnstile";
             siteKey = "0x4AAAAAAGpHO4PNpKXsXUxz";
             secretKey = "{{ env \"TURNSTILE_SECRET_KEY\" }}";
-            goodBots = [
-              "apple.com"
-              "archive.org"
-              "duckduckgo.com"
-              "facebook.com"
-              "instagram.com"
-              "kagibot.org"
-              "linkedin.com"
-              "msn.com"
-              "openalex.org"
-              "twitter.com"
-              "x.com"
-            ];
-            enableCommonCrawlIPCheck = "true";
-            enableGooglebotIPCheck = "true";
+            # Challenge every client, including crawlers and monitoring.
+            goodBots = [];
+            enableCommonCrawlIPCheck = "false";
+            enableGooglebotIPCheck = "false";
             enableUptimeRobotBypass = "false";
             logLevel = "INFO";
           };
