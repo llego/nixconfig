@@ -8,6 +8,11 @@ formatter = {command = "mdformat", args = ["-"]}
 language-servers = ["marksman"]
 name = "markdown"
 
+[[language]]
+auto-format = true
+language-servers = ["taplo"]
+name = "toml"
+
 [language-server.nixd]
 args = ["--semantic-tokens=true"]
 command = "nixd"

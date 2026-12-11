@@ -1,0 +1,100 @@
+[general]
+autostart = ["noctalia", "gotify-desktop"]
+show_cheatsheet = false
+
+[input.keyboard]
+layout = "fi"
+
+[input.cursor]
+theme = "Numix-Cursor"
+size = 24
+
+[environment]
+XCURSOR_THEME = "Numix-Cursor"
+XCURSOR_SIZE = "24"
+
+[input.touchpad]
+natural_scroll = true
+
+[appearance.blur]
+enabled = true
+optimized = true
+passes = 2
+radius = 8
+noise = 0.02
+brightness = 0.7
+contrast = 0.9
+saturation = 1.1
+
+[animation]
+duration_ms = 150
+
+[keybinds]
+# Window focus
+"Mod+Left" = "window-focus-left"
+"Mod+Right" = "window-focus-right"
+"Mod+Down" = "window-focus-or-workspace-down"
+"Mod+Up" = "window-focus-or-workspace-up"
+
+# Window control
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Q" = "window-close"
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+Ctrl+Down" = "window-move-or-workspace-down"
+"Mod+Ctrl+Up" = "window-move-or-workspace-up"
+"Mod+C" = "column-center"
+"Mod+T" = { action = "window-toggle-floating", repeat = false }
+"Mod+Shift+T" = { action = "window-focus-switch-floating", repeat = false }
+"Mod+Comma" = "window-consume-or-expel-left"
+"Mod+Period" = "window-consume-or-expel-right"
+"Mod+F" = "window-toggle-maximize"
+"Mod+Shift+F" = "window-toggle-fullscreen"
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Minus" = "window-modify-primary-extent -0.05"
+"Mod+Plus" = "window-modify-primary-extent +0.05"
+
+# Applications
+"Alt+Space" = "spawn noctalia msg panel-toggle launcher"
+"Alt+Return" = "spawn foot"
+"Alt+F" = "spawn nordend"
+"Alt+W" = "spawn chromium"
+"Alt+T" = "spawn gnome-text-editor"
+
+# Noctalia actions
+"Mod+V" = "spawn noctalia msg panel-toggle clipboard"
+"Mod+W" = "spawn noctalia msg panel-toggle wallpaper"
+"Print" = "spawn noctalia msg screenshot-region"
+"Ctrl+Alt+Delete" = "spawn noctalia msg panel-toggle session"
+"Mod+L" = "spawn noctalia msg session lock"
+"Mod+Shift+P" = "dpms-off"
+"Mod+Shift+Plus" = "cheatsheet-toggle"
+
+# "Mod+F" = "window-set-primary-extent 1.0"
+
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media toggle", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+
+[layout]
+gap = 8
+
+# Blur every window. Opaque focused windows look unchanged; translucent ones
+# (foot at 0.90 alpha, GTK apps) show the blurred backdrop.
+[[window_rule]]
+blur = true
+blur_optimized = true
+
+# Fade unfocused windows
+[[window_rule]]
+match.is_focused = false
+opacity = 0.7
+
+[include.optional]
+files = ["noctalia.toml"]

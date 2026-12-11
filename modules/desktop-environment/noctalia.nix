@@ -50,12 +50,23 @@
               "bar"
               "clock"
             ];
-            background_opacity = 0.7;
+            background_opacity = 0.0;
+            compositor_blur = false;
+            capsule = true;
+            capsule_opacity = 1.0;
             margin_edge = 8;
             margin_ends = 15;
             shadow = false;
             widget_spacing = 12;
           };
+        };
+
+        notification = {
+          background_opacity = 1.0;
+        };
+
+        osd = {
+          background_opacity = 1.0;
         };
 
         widget = {

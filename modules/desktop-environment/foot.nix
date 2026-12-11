@@ -20,6 +20,7 @@
       };
       colors-dark = {
         alpha = "0.90";
+        blur = true;
       };
       cursor = {
         style = "block";

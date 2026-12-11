@@ -15,6 +15,7 @@
     usbutils
     atool
     bitwarden-cli
+    taplo # toml linter
 
     # Nix stuff
     nixd

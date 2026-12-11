@@ -37,6 +37,9 @@
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    umbriel = {
+      url = "github:noctalia-dev/umbriel/cachix";
+    };
     nordend.url = "github:pankaspe/nordend-fm";
     christiansandberg-website = {
       url = "git+ssh://git@github.com/llego/christiansandberg.fi.git";
@@ -51,7 +54,7 @@
   } @ inputs: let
     username = "llego";
     reporoot = ./.;
-    dots = reporoot + "/dots";
+    dots = "${reporoot + "/dots"}";
     specialArgsFor = system: {
       inherit inputs username reporoot dots;
       pkgs-stable = import nixpkgs-stable {

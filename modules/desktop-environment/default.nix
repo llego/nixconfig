@@ -2,11 +2,13 @@
   pkgs,
   username,
   dots,
+  inputs,
   ...
 }: {
   imports = [
     ./foot.nix
     ./noctalia.nix
+    inputs.umbriel.nixosModules.default
   ];
 
   environment.systemPackages = with pkgs; [
@@ -35,6 +37,26 @@
 
   # Window manager
   programs.niri.enable = true;
+  programs.umbriel.enable = true;
+
+  # Desktop environment dotfiles
+  hjem.users.${username} = {
+    xdg.config.files = {
+      "niri/config.kdl".source = dots + "/niri/config.kdl";
+      "umbriel/config.toml".source = dots + "/umbriel/config.toml";
+      "gtk-3.0/bookmarks".source = dots + "/gtk-3.0/bookmarks";
+      "gotify-desktop/config.toml".source = dots + "/gotify-desktop/config.toml";
+    };
+
+    # SSH shortcuts (application desktop files)
+    xdg.data.files = {
+      "applications/ssh-christiansandberg.desktop".source = dots + "/applications/ssh-christiansandberg.desktop";
+      "applications/ssh-crisuflix.desktop".source = dots + "/applications/ssh-crisuflix.desktop";
+      "applications/ssh-rpi3.desktop".source = dots + "/applications/ssh-rpi3.desktop";
+      "applications/ssh-rpi5.desktop".source = dots + "/applications/ssh-rpi5.desktop";
+      "applications/ssh-rpizero2.desktop".source = dots + "/applications/ssh-rpizero2.desktop";
+    };
+  };
 
   # Environment variables
   environment.sessionVariables = {
@@ -116,23 +138,5 @@
   programs.nautilus-open-any-terminal = {
     enable = true;
     terminal = "foot";
-  };
-
-  # Desktop environment dotfiles
-  hjem.users.${username} = {
-    xdg.config.files = {
-      "niri/config.kdl".source = dots + "/niri/config.kdl";
-      "gtk-3.0/bookmarks".source = dots + "/gtk-3.0/bookmarks";
-      "gotify-desktop/config.toml".source = dots + "/gotify-desktop/config.toml";
-    };
-
-    # SSH shortcuts (application desktop files)
-    xdg.data.files = {
-      "applications/ssh-christiansandberg.desktop".source = dots + "/applications/ssh-christiansandberg.desktop";
-      "applications/ssh-crisuflix.desktop".source = dots + "/applications/ssh-crisuflix.desktop";
-      "applications/ssh-rpi3.desktop".source = dots + "/applications/ssh-rpi3.desktop";
-      "applications/ssh-rpi5.desktop".source = dots + "/applications/ssh-rpi5.desktop";
-      "applications/ssh-rpizero2.desktop".source = dots + "/applications/ssh-rpizero2.desktop";
-    };
   };
 }
