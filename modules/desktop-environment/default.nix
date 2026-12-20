@@ -8,7 +8,6 @@
   imports = [
     ./foot.nix
     ./noctalia.nix
-    inputs.umbriel.nixosModules.default
   ];
 
   environment.systemPackages = with pkgs; [
@@ -37,13 +36,11 @@
 
   # Window manager
   programs.niri.enable = true;
-  programs.umbriel.enable = true;
 
   # Desktop environment dotfiles
   hjem.users.${username} = {
     xdg.config.files = {
       "niri/config.kdl".source = dots + "/niri/config.kdl";
-      "umbriel/config.toml".source = dots + "/umbriel/config.toml";
       "gtk-3.0/bookmarks".source = dots + "/gtk-3.0/bookmarks";
       "gotify-desktop/config.toml".source = dots + "/gotify-desktop/config.toml";
     };
