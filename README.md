@@ -26,6 +26,8 @@ Notable pieces of software in my infrastructure that bring me joy (some of these
 
 ## Public And Tailnet Routing
 
+SSH on `vps` is restricted to the tailnet by the host firewall; use `vps.tailnet.cri.su` (or `100.64.0.4`) instead of the public hostname.
+
 Traefik on `vps` serves public `*.cri.su` services and tailnet-only `*.vpn.cri.su` services. Docker services on `crisuflix` publish routes through traefik-kop and Redis, with backend traffic carried over Tailscale. Headscale manages the tailnet and private DNS; Pocket ID provides application OIDC sign-in where configured.
 
 Public routers can opt into human verification with the `captcha-protect` Traefik plugin. The plugin is enabled in the VPS static configuration; protected routers reference a `captcha-protect-*@file` middleware. The public book-analysis demo uses Cloudflare Turnstile, with the secret stored in agenix; the application itself remains unauthenticated behind that challenge.

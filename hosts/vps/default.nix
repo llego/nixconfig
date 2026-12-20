@@ -39,14 +39,18 @@
     configurationLimit = 10;
   };
 
+  # SSH only over the tailnet (disable automatic firewall opening of port 22).
   services.openssh = {
     enable = true;
+    openFirewall = false;
     settings = {
       PermitRootLogin = "no";
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
     };
   };
+
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [22];
 
   services.fail2ban = {
     enable = true;

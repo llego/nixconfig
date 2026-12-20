@@ -1,5 +1,5 @@
 [Desktop Entry]
-Exec=foot ssh llego@christiansandberg.fi
+Exec=foot ssh llego@vps.tailnet.cri.su
 Icon=utilities-terminal
 Name=christiansandberg.fi
 Terminal=false

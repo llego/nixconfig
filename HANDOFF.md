@@ -1,8 +1,29 @@
 # HANDOFF
 
-Last updated: 2026-12-10 13:25 UTC
+Last updated: 2026-12-20 19:04 UTC
 
 ## Current State
+
+### VPS SSH Tailnet Only
+
+Restricted `vps` SSH to the tailnet: removed blanket TCP/22 from
+`hosts/vps/ddns.nix`, disabled `services.openssh.openFirewall`, and allowed
+port 22 only on `tailscale0`. Deployed to the VPS over
+`vps.tailnet.cri.su`; verified that public SSH times out while tailnet SSH and
+HTTPS work. Updated the VPS deploy targets in `AGENTS.md`, the laptop SSH
+shortcut to `llego@vps.tailnet.cri.su`, and documented the tailnet-only SSH
+rule in `README.md`.
+
+#### Top 3 Next Actions
+
+- Rebuild `laptop` to apply the updated SSH shortcut.
+- Optionally block inbound TCP/22 in the VPS provider firewall for extra
+  defense-in-depth (keep TCP/80, TCP/443, and UDP/41641 open).
+- Consider rotating the VPS SSH host/auth keys to post-quantum
+  `mldsa44-ed25519` keys.
+
+Blockers: Laptop rebuild not run per user request; public SSH from outside the
+tailnet is now blocked. No secrets were added to tracked files.
 
 ### Public Book Analysis Demo
 

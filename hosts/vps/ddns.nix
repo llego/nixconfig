@@ -23,7 +23,7 @@ in {
     };
     firewall = {
       enable = true;
-      allowedTCPPorts = [22 80 443];
+      allowedTCPPorts = [80 443];
       # Allow crisuflix (via Tailscale) to reach Redis for traefik-kop
       extraCommands = ''
         iptables -w -I nixos-fw -p tcp -s ${net.tailnetIPs.crisuflix} --dport ${toString net.vps.redis.port} -j nixos-fw-accept
