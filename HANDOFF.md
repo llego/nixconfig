@@ -1,8 +1,40 @@
 # HANDOFF
 
-Last updated: 2026-12-20 19:04 UTC
+Last updated: 2026-12-21 15:02 UTC
 
 ## Current State
+
+### Headplane Pocket ID SSO
+
+Implemented and deployed from the `headplane-pocket-id-sso` worktree in commit
+`734234e`. Explicitly enabled `services.headplane.settings.oidc.enabled` so
+Headplane uses Pocket ID SSO instead of falling back to API-key login after the
+NixOS module changed its default. Also removed the redundant Headscale 0.29.8
+package override; pinned nixpkgs provides the identical package derivation.
+API-key login remains enabled temporarily as a recovery fallback.
+
+Dry activation showed only a `headplane.service` restart, and the closure
+comparison reported no package version or significant size changes. Headscale
+and Headplane are active, the Headscale health endpoint returns 200, and
+Headplane connected to Headscale 0.29.8 and synced seven nodes, confirming the
+existing backend API key is valid.
+
+The login page now links to `/admin/oidc/start`. It redirects to Pocket ID's
+`/authorize` endpoint with the expected client ID, Headplane callback and S256
+PKCE; Pocket ID accepted the request and returned its interaction/login page
+with HTTP 200. The user subsequently confirmed that the complete Pocket ID SSO
+login works. No secrets were added to tracked files.
+
+#### Top 3 Next Actions
+
+- Decide whether to disable API-key login now that Pocket ID SSO is confirmed,
+  using `disable_api_key_login = true`.
+- Monitor Headplane SSO and agent sync across future Headplane or nixpkgs
+  updates.
+- Clean up the `headplane-pocket-id-sso` worktree once its branch is merged.
+
+Blockers: None. Pocket ID SSO was confirmed by the user. No secrets were added
+to tracked files.
 
 ### VPS SSH Tailnet Only
 
@@ -101,7 +133,7 @@ mode 0600, owned by headscale. No secrets were added to tracked files.
 #### Top 3 Next Actions
 
 - Monitor the Pixel's private-service access across Wi-Fi and mobile transitions.
-- Remove the temporary package override when pinned nixpkgs provides 0.29.8 or newer.
+- Verify private DNS and HTTPS after future Headscale updates.
 - Continue the Yle podcast monitoring and recovery checks noted below.
 
 Blockers: None for private tailnet connectivity.
