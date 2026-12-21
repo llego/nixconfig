@@ -1,6 +1,6 @@
 # HANDOFF
 
-Last updated: 2026-12-21 14:57 UTC
+Last updated: 2026-12-21 15:02 UTC
 
 ## Current State
 
@@ -22,20 +22,19 @@ existing backend API key is valid.
 The login page now links to `/admin/oidc/start`. It redirects to Pocket ID's
 `/authorize` endpoint with the expected client ID, Headplane callback and S256
 PKCE; Pocket ID accepted the request and returned its interaction/login page
-with HTTP 200. The complete authenticated browser login remains unverified. No
-secrets were added to tracked files.
+with HTTP 200. The user subsequently confirmed that the complete Pocket ID SSO
+login works. No secrets were added to tracked files.
 
 #### Top 3 Next Actions
 
-- Complete Pocket ID login through `https://headplane.vpn.cri.su` and confirm
-  the Headplane node list loads.
-- After SSO works, decide whether to disable API-key login with
-  `disable_api_key_login = true`.
-- Merge the `headplane-pocket-id-sso` branch and remove the worktree when it is
-  no longer needed.
+- Decide whether to disable API-key login now that Pocket ID SSO is confirmed,
+  using `disable_api_key_login = true`.
+- Monitor Headplane SSO and agent sync across future Headplane or nixpkgs
+  updates.
+- Clean up the `headplane-pocket-id-sso` worktree once its branch is merged.
 
-Blockers: Only the interactive browser login confirmation is pending. No
-secrets were added to tracked files.
+Blockers: None. Pocket ID SSO was confirmed by the user. No secrets were added
+to tracked files.
 
 ### VPS SSH Tailnet Only
 
@@ -134,8 +133,7 @@ mode 0600, owned by headscale. No secrets were added to tracked files.
 #### Top 3 Next Actions
 
 - Monitor the Pixel's private-service access across Wi-Fi and mobile transitions.
-- Merge the `headplane-pocket-id-sso` branch to retain the deployed override
-  removal.
+- Verify private DNS and HTTPS after future Headscale updates.
 - Continue the Yle podcast monitoring and recovery checks noted below.
 
 Blockers: None for private tailnet connectivity.
