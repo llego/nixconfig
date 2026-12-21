@@ -1,6 +1,6 @@
 # HANDOFF
 
-Last updated: 2026-12-21 19:29 UTC
+Last updated: 2026-12-21 19:52 UTC
 
 ## Current State
 
@@ -18,18 +18,25 @@ edits. The restic `opencloud-hetzner` path was updated and crisuflix rebuilt.
 `status.php` is healthy, local port 9200 and `https://cloud.cri.su` return 200,
 and a container read/write check passed. The first restic run against the new
 path completed successfully, creating snapshot `6a117532` (37.353 GiB) after a
-full read; no parent snapshot was expected because the source path changed. No
-secrets were added to tracked files.
+full read; no parent snapshot was expected because the source path changed.
+
+The December 21 scheduled run confirmed the new backup chain: it used parent
+`1f3d8548`, created incremental snapshot `a4d3d8a2`, and added 15.915 MiB. After
+user approval, all 37 snapshots under the old path were forgotten using
+explicit IDs and the repository was pruned. Prune removed 102.472 MiB and left
+146.181 MiB unused (4.68%, within the default 5% tolerance). All 13 new-path
+snapshots were preserved, no old-path snapshots remain, and `restic check`
+reported no errors. No secrets were added to tracked files.
 
 #### Top 3 Next Actions
 
-- Confirm the next scheduled opencloud-hetzner run uses the new snapshot as
-  parent and is incremental.
 - Exercise OpenCloud login, uploads and thumbnails to sanity-check HDD latency.
-- Decide whether to forget the 37 pre-move restic snapshots recorded under the
-  old path or keep them as history.
+- Monitor the next scheduled opencloud-hetzner run and confirm retention applies
+  only to new-path snapshots.
+- Review Hetzner Object Storage metrics to confirm the reported reclamation.
 
-Blockers: None for OpenCloud.
+Blockers: None for OpenCloud. Pre-move restic history was intentionally removed
+with user approval.
 
 ### Private Tailnet Connectivity
 
