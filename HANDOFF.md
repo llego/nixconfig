@@ -4,34 +4,6 @@ Last updated: 2026-12-21 19:29 UTC
 
 ## Current State
 
-### Headplane Pocket ID SSO
-
-Pocket ID SSO is deployed as the only interactive login method. The
-`headplane-disable-api-key-login` worktree sets
-`services.headplane.settings.oidc.disable_api_key_login = true` in
-`hosts/vps/headscale.nix`. The existing Headscale backend API key remains in
-place for Headplane's server-to-server connection.
-
-The VPS dry build and dry activation passed; activation restarted only
-`headplane.service`. Headscale and Headplane are active, the Headscale health
-endpoint returns 200, and Headplane connected to Headscale 0.29.8 and synced
-seven nodes. `/admin/login` returns 302 to `/admin/oidc/start`; that endpoint
-redirects to Pocket ID's `/authorize` endpoint with the expected client ID,
-Headplane callback and S256 PKCE. The user confirmed after deployment that the
-complete Pocket ID SSO login works and API-key login is disabled as expected.
-No secrets were added to tracked files.
-
-#### Top 3 Next Actions
-
-- Monitor Headplane SSO and agent sync across future Headplane or nixpkgs
-  updates.
-- Reconfirm SSO-only login after future Headplane configuration changes.
-- Clean up the merged `headplane-disable-api-key-login` and
-  `headplane-pocket-id-sso` worktrees when convenient.
-
-Blockers: None. The user confirmed the post-change login behavior. No secrets
-were added to tracked files.
-
 ### OpenCloud Appstorage Move
 
 Moved OpenCloud app data (37.3G, 6129 files) from `illby/appstorage/opencloud`
