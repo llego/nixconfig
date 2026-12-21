@@ -1,8 +1,33 @@
 # HANDOFF
 
-Last updated: 2026-12-21 19:52 UTC
+Last updated: 2026-12-21 19:54 UTC
 
 ## Current State
+
+### RPi5 Touch Kiosk Cursor
+
+Implemented and deployed targeted udev rules in `hosts/rpi5/default.nix` to
+remove Cage's phantom pointer capabilities while preserving touch and HDMI-CEC
+keyboard input. The rules cover both parent input nodes and child event nodes,
+clear pointer tags on `vc4-hdmi-*`, and ignore only the `wch.cn TouchScreen`
+interface explicitly tagged as a mouse. Nix build/evaluation, `udevadm verify`,
+and simulated tests against the real device nodes passed.
+
+Rebooted into `26.05.20261218.048a61b`, which also applied the approved routine
+stable updates. After reboot, `libinput list-devices` showed event1 as touch,
+the power button and both HDMI devices as keyboards only, no pointer-capable
+devices, and no failed systemd units. The user confirmed the cursor was gone
+and touch worked both after reboot and after a manual HDMI off/on cycle.
+Physical CEC remote input was not separately tested.
+
+#### Top 3 Next Actions
+
+- Optionally confirm a physical CEC remote if that input is used.
+- Monitor the next scheduled display cycle and nightly reboot for regressions.
+- Revalidate pointer capabilities if the touchscreen or HDMI hardware changes.
+
+Blockers: None for the requested cursor/touch fix. Physical CEC remote input
+was not separately tested. No secrets were added to tracked files.
 
 ### OpenCloud Appstorage Move
 

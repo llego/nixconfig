@@ -38,6 +38,16 @@
     program = "${pkgs.chromium}/bin/chromium --app=http://crisuflix.tailnet.cri.su:8123/lovelace-wallmount/default_view --user-data-dir=/home/${username}/kiosk-profile --disk-cache-dir=/tmp/chromium-cache --kiosk --noerrdialogs --disable-infobars --no-first-run --ozone-platform=wayland --enable-features=OverlayScrollbar --start-maximized";
   };
 
+  # Cage shows a cursor when any libinput device has pointer capability.
+  # Remove phantom pointers without disabling CEC keys or the separate
+  # touchscreen interface. Libinput reads udev tags from both node types.
+  services.udev.extraRules = ''
+    ACTION!="remove", SUBSYSTEM=="input", KERNEL=="input[0-9]*", ATTR{name}=="vc4-hdmi-*", ENV{ID_INPUT_POINTINGSTICK}="0", ENV{ID_INPUT_MOUSE}="0"
+    ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event[0-9]*", ATTRS{name}=="vc4-hdmi-*", ENV{ID_INPUT_POINTINGSTICK}="0", ENV{ID_INPUT_MOUSE}="0"
+    ACTION!="remove", SUBSYSTEM=="input", KERNEL=="input[0-9]*", ATTR{name}=="wch.cn TouchScreen", ENV{ID_INPUT_MOUSE}=="1", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+    ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event[0-9]*", ATTRS{name}=="wch.cn TouchScreen", ENV{ID_INPUT_MOUSE}=="1", ENV{LIBINPUT_IGNORE_DEVICE}="1"
+  '';
+
   systemd.user.services.scalekiosk = {
     description = "Scale screen to 1.5";
     environment = {
