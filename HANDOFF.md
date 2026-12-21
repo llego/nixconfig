@@ -1,35 +1,41 @@
 # HANDOFF
 
-Last updated: 2026-12-21 14:54 UTC
+Last updated: 2026-12-21 14:57 UTC
 
 ## Current State
 
 ### Headplane Pocket ID SSO
 
-In the `headplane-pocket-id-sso` worktree, explicitly enabled
-`services.headplane.settings.oidc.enabled` so Headplane uses Pocket ID SSO
-instead of falling back to API-key login after the NixOS module changed its
-default. API-key login remains enabled temporarily as a recovery fallback.
-Also removed the redundant Headscale 0.29.8 package override; pinned nixpkgs
-provides the identical package derivation.
+Implemented and deployed from the `headplane-pocket-id-sso` worktree in commit
+`734234e`. Explicitly enabled `services.headplane.settings.oidc.enabled` so
+Headplane uses Pocket ID SSO instead of falling back to API-key login after the
+NixOS module changed its default. Also removed the redundant Headscale 0.29.8
+package override; pinned nixpkgs provides the identical package derivation.
+API-key login remains enabled temporarily as a recovery fallback.
 
-The generated Headplane YAML contains the Pocket ID issuer/client, PKCE and
-`enabled: true`; the previous OIDC warning is gone. The full VPS system build
-and `git diff --check` passed. This worktree has not been merged or deployed,
-and live SSO plus the validity of the existing agenix-backed Headscale API key
-remain unverified. No secrets were added to tracked files.
+Dry activation showed only a `headplane.service` restart, and the closure
+comparison reported no package version or significant size changes. Headscale
+and Headplane are active, the Headscale health endpoint returns 200, and
+Headplane connected to Headscale 0.29.8 and synced seven nodes, confirming the
+existing backend API key is valid.
+
+The login page now links to `/admin/oidc/start`. It redirects to Pocket ID's
+`/authorize` endpoint with the expected client ID, Headplane callback and S256
+PKCE; Pocket ID accepted the request and returned its interaction/login page
+with HTTP 200. The complete authenticated browser login remains unverified. No
+secrets were added to tracked files.
 
 #### Top 3 Next Actions
 
-- Review the candidate VPS closure against the running system, then merge and
-  deploy the worktree using `crisuflix` as the build host.
-- Verify the existing `headscale-api-key` agenix secret and complete a Pocket
-  ID login through `https://headplane.vpn.cri.su`.
+- Complete Pocket ID login through `https://headplane.vpn.cri.su` and confirm
+  the Headplane node list loads.
 - After SSO works, decide whether to disable API-key login with
   `disable_api_key_login = true`.
+- Merge the `headplane-pocket-id-sso` branch and remove the worktree when it is
+  no longer needed.
 
-Blockers: No technical build blockers. Deployment and live SSO verification are
-pending. No secrets were added to tracked files.
+Blockers: Only the interactive browser login confirmation is pending. No
+secrets were added to tracked files.
 
 ### VPS SSH Tailnet Only
 
@@ -128,8 +134,8 @@ mode 0600, owned by headscale. No secrets were added to tracked files.
 #### Top 3 Next Actions
 
 - Monitor the Pixel's private-service access across Wi-Fi and mobile transitions.
-- Merge and deploy the validated override removal from the
-  `headplane-pocket-id-sso` worktree.
+- Merge the `headplane-pocket-id-sso` branch to retain the deployed override
+  removal.
 - Continue the Yle podcast monitoring and recovery checks noted below.
 
 Blockers: None for private tailnet connectivity.
