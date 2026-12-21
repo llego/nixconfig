@@ -1,8 +1,43 @@
 # HANDOFF
 
-Last updated: 2026-12-22 09:47 UTC
+Last updated: 2026-12-21 21:05 UTC
 
 ## Current State
+
+### RPi5 Lean Core Profile
+
+Implemented and built a plain-import minimal core profile. `rpi5` uses
+`modules/core`; laptop, VPS, and crisuflix directly import that
+baseline, `modules/hjem.nix`, and `modules/cli-basic.nix`. The redundant
+`full.nix` wrapper was removed, and `hjem.nix` moved from `modules/core/` to
+`modules/` without breaking its flake-input or absolute `dots` paths. Git,
+GnuPG, `nh`, and FLAKE settings live in `cli-basic.nix`, which `rpi5` does not
+import. The kiosk drops workstation-oriented configuration and ModemManager,
+and removes redundant `cage` from system packages. Beszel, cron, serial recovery,
+SD-image support, Tailscale SSH, boot settings, locale, binary caches, and the
+secrets registry remain unchanged. Automatic `nh-clean` is removed, so kiosk
+garbage collection is manual unless native `nix.gc` is added later.
+
+Full-profile snapshots, package sets, and unit-name sets match on laptop, VPS,
+and crisuflix. After the direct imports and `hjem.nix` move, those hosts'
+top-level out-paths match their original pre-refactor values; only `rpi5`
+differs, retaining the lean build
+`/nix/store/clj1js0jqfg22iyxv80b7iz3jsfdwsw5-nixos-system-rpi5-26.05.20261218.048a61b`.
+The retained `rpi5` baseline and boot outputs also match; its unit diff removes
+only ModemManager, Hjem, `nh-clean`, and GnuPG agent units. The closure fell
+from 6,643,033,072 to 6,513,954,320 bytes, saving 129,078,752 bytes (123.10 MiB,
+1.94%) and 53 store paths. Using `./../../modules/core` for the baseline leaves
+every host out-path unchanged. No deployment or reboot has been approved or performed.
+
+#### Top 3 Next Actions
+
+- Merge the validated `rpi5-lean-core` branch into `main` after review.
+- If separately approved, deploy with the user present and verify touch, Beszel,
+  SSH, cron, serial recovery, and display scheduling.
+- Monitor closure size and runtime behavior after any deployment.
+
+Blockers: Changes are not yet merged or deployed; deployment and reboot require
+separate approval. No secrets were added to tracked files.
 
 ### Crisuflix Root Space Cleanup
 

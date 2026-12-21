@@ -4,6 +4,41 @@
   dots,
   ...
 }: {
+  # Git
+  programs.git = {
+    enable = true;
+    config = {
+      user = {
+        email = "github.login@cri.su";
+        name = "${username}";
+      };
+      init.defaultBranch = "main";
+      gpg.format = "ssh";
+      gpg.ssh.allowedSignersFile = "/home/${username}/.config/git/allowed_signers";
+      user.signingkey = "/run/agenix/git-signing-key";
+      commit.gpgsign = true;
+    };
+  };
+
+  # Some programs need SUID wrappers, can be configured further or are started in user sessions.
+  # programs.mtr.enable = true;
+  programs.gnupg.agent = {
+    enable = true;
+    enableSSHSupport = true;
+  };
+
+  # not another nix helper
+  programs.nh = {
+    enable = true;
+    flake = "/home/${username}/nixconfig";
+    clean.enable = true;
+    clean.extraArgs = "--keep-since 4d --keep 3";
+  };
+
+  environment.sessionVariables = {
+    FLAKE = "/home/${username}/nixconfig"; # Needed by nh to work from any dir
+  };
+
   environment.systemPackages = with pkgs; [
     htop
     screen
