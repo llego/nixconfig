@@ -36,54 +36,6 @@ login works. No secrets were added to tracked files.
 Blockers: None. Pocket ID SSO was confirmed by the user. No secrets were added
 to tracked files.
 
-### VPS SSH Tailnet Only
-
-Restricted `vps` SSH to the tailnet: removed blanket TCP/22 from
-`hosts/vps/ddns.nix`, disabled `services.openssh.openFirewall`, and allowed
-port 22 only on `tailscale0`. Deployed to the VPS over
-`vps.tailnet.cri.su`; verified that public SSH times out while tailnet SSH and
-HTTPS work. Updated the VPS deploy targets in `AGENTS.md`, the laptop SSH
-shortcut to `llego@vps.tailnet.cri.su`, and documented the tailnet-only SSH
-rule in `README.md`.
-
-#### Top 3 Next Actions
-
-- Rebuild `laptop` to apply the updated SSH shortcut.
-- Optionally block inbound TCP/22 in the VPS provider firewall for extra
-  defense-in-depth (keep TCP/80, TCP/443, and UDP/41641 open).
-- Consider rotating the VPS SSH host/auth keys to post-quantum
-  `mldsa44-ed25519` keys.
-
-Blockers: Laptop rebuild not run per user request; public SSH from outside the
-tailnet is now blocked. No secrets were added to tracked files.
-
-### Public Book Analysis Demo
-
-Released Book Analysis `v0.3.0` and deployed a separate demo stack on
-`crisuflix` at `/mnt/illby/docker/stacks/grimmory-demo`, with data under
-`/mnt/illby/docker/data/grimmory-demo`. The stack runs its own MariaDB 11.4.5,
-Grimmory `v3.5.1`, and analysis image `0.3.0`. Grimmory is tailnet-only at
-`100.64.10.1:6061`; the analysis backend is `100.64.10.1:8457`.
-
-The demo library has 20 Project Gutenberg EPUBs (7 English, 7 Swedish, 6
-Finnish). All 20 analyzed successfully with no failures. The public route is
-`https://book-analysis-demo.cri.su`, published through traefik-kop and protected
-by a Cloudflare Turnstile challenge using the `captcha-protect` Traefik plugin
-`v1.16.0`. The Turnstile secret is an agenix secret on the VPS; no plaintext
-secret was added to tracked files.
-
-Production Book Analysis was not deployed or changed. It remains on `latest`,
-so Watchtower may upgrade it to `0.3.0` on the next weekly run.
-
-#### Top 3 Next Actions
-
-- Confirm the Turnstile challenge and demo UI in a regular browser.
-- Decide whether the public demo should stay unauthenticated behind Turnstile
-  or receive additional access restrictions.
-- Monitor the production analysis upgrade if Watchtower applies it.
-
-Blockers: None for the demo.
-
 ### OpenCloud Appstorage Move
 
 Moved OpenCloud app data (37.3G, 6129 files) from `illby/appstorage/opencloud`
