@@ -146,6 +146,8 @@ in {
       oidc = {
         # Explicitly enable Pocket ID SSO; the module defaults this to false.
         enabled = true;
+        # SSO is confirmed, so remove the API-key login recovery fallback.
+        disable_api_key_login = true;
         issuer = "https://id.cri.su";
         client_id = "5fc8cf12-7a93-4d30-ae98-b20eddb9d9f3";
         client_secret_path = config.age.secrets.pocket-id-headscale-client-secret.path;
