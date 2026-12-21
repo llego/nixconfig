@@ -1,8 +1,35 @@
 # HANDOFF
 
-Last updated: 2026-12-20 19:04 UTC
+Last updated: 2026-12-21 14:54 UTC
 
 ## Current State
+
+### Headplane Pocket ID SSO
+
+In the `headplane-pocket-id-sso` worktree, explicitly enabled
+`services.headplane.settings.oidc.enabled` so Headplane uses Pocket ID SSO
+instead of falling back to API-key login after the NixOS module changed its
+default. API-key login remains enabled temporarily as a recovery fallback.
+Also removed the redundant Headscale 0.29.8 package override; pinned nixpkgs
+provides the identical package derivation.
+
+The generated Headplane YAML contains the Pocket ID issuer/client, PKCE and
+`enabled: true`; the previous OIDC warning is gone. The full VPS system build
+and `git diff --check` passed. This worktree has not been merged or deployed,
+and live SSO plus the validity of the existing agenix-backed Headscale API key
+remain unverified. No secrets were added to tracked files.
+
+#### Top 3 Next Actions
+
+- Review the candidate VPS closure against the running system, then merge and
+  deploy the worktree using `crisuflix` as the build host.
+- Verify the existing `headscale-api-key` agenix secret and complete a Pocket
+  ID login through `https://headplane.vpn.cri.su`.
+- After SSO works, decide whether to disable API-key login with
+  `disable_api_key_login = true`.
+
+Blockers: No technical build blockers. Deployment and live SSO verification are
+pending. No secrets were added to tracked files.
 
 ### VPS SSH Tailnet Only
 
@@ -101,7 +128,8 @@ mode 0600, owned by headscale. No secrets were added to tracked files.
 #### Top 3 Next Actions
 
 - Monitor the Pixel's private-service access across Wi-Fi and mobile transitions.
-- Remove the temporary package override when pinned nixpkgs provides 0.29.8 or newer.
+- Merge and deploy the validated override removal from the
+  `headplane-pocket-id-sso` worktree.
 - Continue the Yle podcast monitoring and recovery checks noted below.
 
 Blockers: None for private tailnet connectivity.
