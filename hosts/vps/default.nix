@@ -25,6 +25,7 @@
     ./gotify.nix
     ./uptime-kuma.nix
     ./../../modules/core
+    ./../../modules/hjem.nix
     ./../../modules/cli-basic.nix
 
     (modulesPath + "/installer/scan/not-detected.nix")

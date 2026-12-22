@@ -1,8 +1,44 @@
 # HANDOFF
 
-Last updated: 2026-12-22 09:47 UTC
+Last updated: 2026-12-22 09:59 UTC
 
 ## Current State
+
+### RPi5 Lean Core Profile
+
+Implemented and built a plain-import minimal core profile. `rpi5` uses
+`modules/core`; laptop, VPS, and crisuflix directly import that
+baseline, `modules/hjem.nix`, and `modules/cli-basic.nix`. The redundant
+`full.nix` wrapper was removed, and `hjem.nix` moved from `modules/core/` to
+`modules/` without breaking its flake-input or absolute `dots` paths. Git,
+GnuPG, `nh`, and FLAKE settings live in `cli-basic.nix`, which `rpi5` does not
+import. The kiosk drops workstation-oriented configuration and ModemManager,
+and removes redundant `cage` from system packages. Beszel, cron, serial recovery,
+SD-image support, Tailscale SSH, boot settings, locale, binary caches, and the
+secrets registry remain unchanged. Automatic `nh-clean` is removed, so kiosk
+garbage collection is manual unless native `nix.gc` is added later.
+
+Full-profile snapshots, package sets, and unit-name sets match on laptop, VPS,
+and crisuflix, whose top-level out-paths match their original pre-refactor
+values. Deployed the lean `rpi5` build as generation 16 on December 22:
+`/nix/store/clj1js0jqfg22iyxv80b7iz3jsfdwsw5-nixos-system-rpi5-26.05.20261218.048a61b`.
+The active closure is 6,513,954,320 bytes across 1062 paths, saving 129,078,752
+bytes (123.10 MiB, 1.94%) and 53 store paths. Cage, Beszel, cron, serial recovery,
+OpenSSH, and Tailscale SSH are active; ModemManager, Hjem, `nh-clean`, and GnuPG
+agent units are absent, and no units are failed. Rollback generation 15 remains
+intact. The user confirmed the cursor was gone and touch worked after both the
+reboot and a manual display off/on cycle. Rebasing and merging into `main`
+completed on December 22, preserving the Crisuflix ZFS migration and soak notes.
+
+#### Top 3 Next Actions
+
+- Keep generation 15 available until the lean generation is stable across several
+  scheduled reboots.
+- Monitor the next scheduled display cycle, nightly reboot, and closure size.
+- Evaluate any further footprint reduction separately with compatibility and
+  rollback tests.
+
+Blockers: Longer-term monitoring is pending. No secrets were added to tracked files.
 
 ### Crisuflix Root Space Cleanup
 

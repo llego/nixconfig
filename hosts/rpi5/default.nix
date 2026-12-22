@@ -15,6 +15,8 @@
     ./../../modules/wifi-networks.nix
   ];
 
+  networking.modemmanager.enable = false;
+
   services.tailscale = {
     authKeyFile = config.age.secrets.tailscale-preauth-rpi5.path;
     extraSetFlags = [
@@ -25,7 +27,6 @@
   # System packages
   environment.systemPackages = with pkgs; [
     wlr-randr
-    cage
   ];
 
   programs.chromium = {

@@ -12,6 +12,7 @@
     inputs.disko.nixosModules.disko
     ./disk-config.nix
     ./../../modules/core
+    ./../../modules/hjem.nix
     ./../../modules/cli-basic.nix
     ./../../modules/cli-apps.nix
     ./../../modules/gui-apps.nix

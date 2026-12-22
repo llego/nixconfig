@@ -133,6 +133,13 @@ flowchart TB
 
 Docker engine data lives in `illby/transient/docker-engine`, mounted at `/var/lib/docker`. The recursive `illby/transient` Sanoid policy disables automatic snapshots, and Docker waits for this mount before starting. The `fileSystems` entry uses `zfsutil` and `X-mount.mkdir` because the dataset is non-legacy. Application bind data remains under `/mnt/illby/docker` with its existing restic and NFS policies. Do not mount the engine dataset beneath the NFS-exported `/mnt/illby/transient` path.
 
+## Core Profiles
+
+`modules/core` contains the minimal shared host baseline. Full hosts import
+`modules/hjem.nix` for dotfiles and `modules/cli-basic.nix` for Git, GnuPG, `nh`,
+and other CLI tooling. `rpi5` imports only that baseline; laptop, VPS, and
+crisuflix import it alongside Hjem and the CLI tooling.
+
 ## Secrets
 
 Secrets use [agenix](https://github.com/ryantm/agenix) and are encrypted to SSH host keys plus user keys from `secrets.nix`.

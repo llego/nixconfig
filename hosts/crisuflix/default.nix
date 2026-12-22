@@ -14,6 +14,7 @@ in {
   imports = [
     inputs.disko.nixosModules.disko
     ./../../modules/core
+    ./../../modules/hjem.nix
     ./../../modules/cli-basic.nix
     ./../../modules/cli-apps.nix
     ./beets.nix
