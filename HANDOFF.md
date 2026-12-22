@@ -1,6 +1,6 @@
 # HANDOFF
 
-Last updated: 2026-12-22 11:08 UTC
+Last updated: 2026-12-22 18:40 UTC
 
 ## Current State
 
@@ -32,61 +32,44 @@ opening and deployed generation `9jff8ax…`; only `firewall.service` reloaded.
 Verified `upsc` returns `OL`, Home Assistant's NUT entities are live (`Online`,
 battery `100`, load `17`), the `upsmon` connection remains established, and no
 IPv4/IPv6 global NUT rule remains. All 57 containers are running with none
-unhealthy or starting, the ZFS Docker mount and old copy are preserved, and no
-units are failed. The ZFS soak continues. Rpi5 and laptop have not been deployed
-with this refactor. No secrets were added to tracked files.
+unhealthy or starting, and no units are failed. The ZFS soak continues. Rpi5
+and laptop have not been deployed with this refactor. No secrets were added to
+tracked files.
 
 #### Top 3 Next Actions
 
 - After approval, deploy and verify rpi5 and laptop when convenient.
 - Decide whether to remove any existing Hermes runtime state, user, and group
   from crisuflix; the repository commit did not delete live data.
-- Monitor the ZFS soak through 2026-12-24 09:47 UTC; remove the old ext4 copy
-  only afterward and with separate approval.
-
-Blockers: The ZFS soak continues through 2026-12-24 09:47 UTC, and deletion of
-the old ext4 copy still requires separate approval. No secrets were added to
-tracked files.
 
 ### Crisuflix Root Space Cleanup
 
 The ZFS migration and configuration activation completed in the
 `crisuflix-docker-engine-zfs` worktree. The checksum dry-run reported no
-differences. `illby/transient/docker-engine` is now mounted at `/var/lib/docker`
+differences. `illby/transient/docker-engine` is mounted at `/var/lib/docker`
 with lz4, 128K records, atime off, xattr=sa, POSIX ACLs, case-sensitive names,
-and dedup off. It has no snapshots. The original data is preserved at
-`/var/lib/docker.pre-zfs` (57G); the compressed ZFS copy currently uses 42G.
-Root remains at about 125G used and 92G available until the old copy is removed.
-
-All 57 saved containers are running, and the container, volume, and network
-inventories match exactly. Docker has the expected `RequiresMountsFor` dependency
-and no systemd units are failed. OpenCloud and the podcast feed returned 200;
-Jellyfin returned 302. The empty staging mountpoint was removed.
+and dedup off. It has no snapshots.
 
 Generation 255 initially failed cold boot because `var-lib-docker.mount` used
-`mount(8)` on a non-legacy ZFS dataset. After falling back to the older
-`916zjq…` generation, the configuration was corrected with `options = [ "zfsutil" "X-mount.mkdir" ]`. Generation 256 (`iwyax45…`) then passed both
-activation and a cold reboot. Its boot log shows `Mounted /var/lib/docker`.
+`mount(8)` on a non-legacy ZFS dataset. The configuration was corrected with
+`options = [ "zfsutil" "X-mount.mkdir" ]`. Generation 256 (`iwyax45…`) and
+Generation 257 (`9jff8ax…`) subsequently passed activation and cold reboots.
+Their logs show `Mounted /var/lib/docker`.
 
-At the latest post-reboot check, all 57 saved containers were running, no
-systemd units were failed, and every direct Docker socket inode matched the
-host. OpenCloud and the podcast feed returned 200; Jellyfin returned 302.
-There were 30 healthy containers and no unhealthy containers. The exact
-`immich_db_dumper` health command was also run manually and returned 0, and its
-latest database backup succeeded. The dataset's compression ratio is 1.43x.
+All 57 saved containers are running, no systemd units are failed, and every
+direct Docker socket inode matches the host. OpenCloud, the podcast feed, and
+Jellyfin return 200, 200, and 302. `immich_db_dumper` initially raced PostgreSQL
+and returned 503. Its Compose service now uses
+`depends_on.database.condition: service_healthy`; Compose waited for PostgreSQL
+to become healthy before starting the dumper. PostgreSQL was also recreated due
+to its configuration hash, but the existing data directory was reused and the
+new backup succeeded. The dumper is now healthy.
 
-The 48-hour soak started at 2026-12-22 09:47 UTC and is scheduled to end at
-2026-12-24 09:47 UTC, provided no new issues appear. The old ext4 copy remains
-preserved throughout the soak.
-
-#### Top 3 Next Actions
-
-- Monitor the soak through 2026-12-24 09:47 UTC, including Sanoid, restic, and Docker performance on ZFS.
-- Confirm Docker's own `immich_db_dumper` health status changes from starting to healthy at its next interval.
-- After the soak and separate approval, remove `/var/lib/docker.pre-zfs` to release the remaining 57G on root.
-
-Blockers: The soak is in progress. Deletion of the old ext4 copy requires
-separate approval. No secrets were added to tracked files.
+The original 57G ext4 rollback copy at `/var/lib/docker.pre-zfs` was deleted
+early with user approval at 2026-12-22 18:40 UTC after seven hours of stable
+operation. Root is now about 68G used and 149G available (32%). The active ZFS
+dataset uses 42G with a 1.43x compression ratio. No Docker-data rollback copy
+remains.
 
 ### Private Yle Podcast
 
