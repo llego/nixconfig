@@ -88,6 +88,7 @@ in {
   fileSystems."/var/lib/docker" = {
     device = "illby/transient/docker-engine";
     fsType = "zfs";
+    options = [ "zfsutil" "X-mount.mkdir" ];
   };
 
   # ZFS services

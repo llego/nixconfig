@@ -131,7 +131,7 @@ flowchart TB
 
 ## Docker Storage On Crisuflix
 
-Docker engine data lives in `illby/transient/docker-engine`, mounted at `/var/lib/docker`. The recursive `illby/transient` Sanoid policy disables automatic snapshots, and Docker waits for this mount before starting. Application bind data remains under `/mnt/illby/docker` with its existing restic and NFS policies. Do not mount the engine dataset beneath the NFS-exported `/mnt/illby/transient` path.
+Docker engine data lives in `illby/transient/docker-engine`, mounted at `/var/lib/docker`. The recursive `illby/transient` Sanoid policy disables automatic snapshots, and Docker waits for this mount before starting. The `fileSystems` entry uses `zfsutil` and `X-mount.mkdir` because the dataset is non-legacy. Application bind data remains under `/mnt/illby/docker` with its existing restic and NFS policies. Do not mount the engine dataset beneath the NFS-exported `/mnt/illby/transient` path.
 
 ## Secrets
 

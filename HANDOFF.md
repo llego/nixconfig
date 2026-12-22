@@ -1,6 +1,6 @@
 # HANDOFF
 
-Last updated: 2026-12-22 08:58 UTC
+Last updated: 2026-12-22 09:47 UTC
 
 ## Current State
 
@@ -30,18 +30,33 @@ Root remains at about 125G used and 92G available until the old copy is removed.
 All 57 saved containers are running, and the container, volume, and network
 inventories match exactly. Docker has the expected `RequiresMountsFor` dependency
 and no systemd units are failed. OpenCloud and the podcast feed returned 200;
-Jellyfin returned 302. At the latest check, no containers were unhealthy; only
-`watchtower` and `immich_db_dumper` remained in their startup health window.
-The empty staging mountpoint was removed. The soak period is not complete.
+Jellyfin returned 302. The empty staging mountpoint was removed.
+
+Generation 255 initially failed cold boot because `var-lib-docker.mount` used
+`mount(8)` on a non-legacy ZFS dataset. After falling back to the older
+`916zjq…` generation, the configuration was corrected with `options = [
+"zfsutil" "X-mount.mkdir" ]`. Generation 256 (`iwyax45…`) then passed both
+activation and a cold reboot. Its boot log shows `Mounted /var/lib/docker`.
+
+At the latest post-reboot check, all 57 saved containers were running, no
+systemd units were failed, and every direct Docker socket inode matched the
+host. OpenCloud and the podcast feed returned 200; Jellyfin returned 302.
+There were 30 healthy containers and no unhealthy containers. The exact
+`immich_db_dumper` health command was also run manually and returned 0, and its
+latest database backup succeeded. The dataset's compression ratio is 1.43x.
+
+The 48-hour soak started at 2026-12-22 09:47 UTC and is scheduled to end at
+2026-12-24 09:47 UTC, provided no new issues appear. The old ext4 copy remains
+preserved throughout the soak.
 
 #### Top 3 Next Actions
 
-- Recheck container health and investigate `immich_db_dumper` if its pre-existing issue persists.
-- Complete the soak period and an approved reboot to verify boot-time mount ordering.
-- After separate approval, remove `/var/lib/docker.pre-zfs` to release the remaining 57G on root.
+- Monitor the soak through 2026-12-24 09:47 UTC, including Sanoid, restic, and Docker performance on ZFS.
+- Confirm Docker's own `immich_db_dumper` health status changes from starting to healthy at its next interval.
+- After the soak and separate approval, remove `/var/lib/docker.pre-zfs` to release the remaining 57G on root.
 
-Blockers: Health soak and reboot testing are pending. Deletion of the old ext4
-copy requires separate approval. No secrets were added to tracked files.
+Blockers: The soak is in progress. Deletion of the old ext4 copy requires
+separate approval. No secrets were added to tracked files.
 
 ### RPi5 Touch Kiosk Cursor
 
