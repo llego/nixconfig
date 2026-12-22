@@ -1,6 +1,6 @@
 # HANDOFF
 
-Last updated: 2026-12-21 21:05 UTC
+Last updated: 2026-12-22 08:42 UTC
 
 ## Current State
 
@@ -19,25 +19,25 @@ secrets registry remain unchanged. Automatic `nh-clean` is removed, so kiosk
 garbage collection is manual unless native `nix.gc` is added later.
 
 Full-profile snapshots, package sets, and unit-name sets match on laptop, VPS,
-and crisuflix. After the direct imports and `hjem.nix` move, those hosts'
-top-level out-paths match their original pre-refactor values; only `rpi5`
-differs, retaining the lean build
+and crisuflix, whose top-level out-paths match their original pre-refactor
+values. Deployed the lean `rpi5` build as generation 16 on December 22:
 `/nix/store/clj1js0jqfg22iyxv80b7iz3jsfdwsw5-nixos-system-rpi5-26.05.20261218.048a61b`.
-The retained `rpi5` baseline and boot outputs also match; its unit diff removes
-only ModemManager, Hjem, `nh-clean`, and GnuPG agent units. The closure fell
-from 6,643,033,072 to 6,513,954,320 bytes, saving 129,078,752 bytes (123.10 MiB,
-1.94%) and 53 store paths. Using `./../../modules/core` for the baseline leaves
-every host out-path unchanged. No deployment or reboot has been approved or performed.
+The active closure is 6,513,954,320 bytes across 1062 paths, saving 129,078,752
+bytes (123.10 MiB, 1.94%) and 53 store paths. Cage, Beszel, cron, serial recovery,
+OpenSSH, and Tailscale SSH are active; ModemManager, Hjem, `nh-clean`, and GnuPG
+agent units are absent, and no units are failed. Rollback generation 15 remains
+intact. The user confirmed the cursor was gone and touch worked after both the
+reboot and a manual display off/on cycle.
 
 #### Top 3 Next Actions
 
 - Merge the validated `rpi5-lean-core` branch into `main` after review.
-- If separately approved, deploy with the user present and verify touch, Beszel,
-  SSH, cron, serial recovery, and display scheduling.
-- Monitor closure size and runtime behavior after any deployment.
+- Keep generation 15 available until the lean generation is stable across several
+  scheduled reboots.
+- Monitor the next scheduled display cycle, nightly reboot, and closure size.
 
-Blockers: Changes are not yet merged or deployed; deployment and reboot require
-separate approval. No secrets were added to tracked files.
+Blockers: Merge to `main` and longer-term monitoring are pending. No secrets were
+added to tracked files.
 
 ### Crisuflix Root Space Cleanup
 
