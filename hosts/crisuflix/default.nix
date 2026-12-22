@@ -85,6 +85,10 @@ in {
 
   fileSystems."/".device = lib.mkForce "/dev/disk/by-uuid/a0bbceb1-f3a4-482d-90b3-f9c029f5f151";
   fileSystems."/boot".device = lib.mkForce "/dev/disk/by-uuid/83AD-3B37";
+  fileSystems."/var/lib/docker" = {
+    device = "illby/transient/docker-engine";
+    fsType = "zfs";
+  };
 
   # ZFS services
   services.zfs = {
@@ -156,9 +160,11 @@ in {
   # starts. Traefik binds the tailnet IP on 80/443 and traefik-kop publishes routes
   # over tailscale0, so wait until Tailscale has restored the tailnet address.
   systemd.services.docker = {
-    after = ["tailscaled.service" "tailscaled-set.service"];
+    after = ["tailscaled.service" "tailscaled-set.service" "zfs-mount.service"];
     wants = ["tailscaled.service" "tailscaled-set.service"];
+    unitConfig.RequiresMountsFor = "/var/lib/docker";
     preStart = ''
+      ${pkgs.util-linux}/bin/mountpoint -q /var/lib/docker
       for _ in $(seq 1 120); do
         if [ "$(${pkgs.tailscale}/bin/tailscale ip -4 2>/dev/null)" = "${net.tailnetIPs.crisuflix}" ]; then
           exit 0

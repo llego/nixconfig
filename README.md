@@ -129,6 +129,10 @@ flowchart TB
 | `docs/`      | Long-form notes             |
 | `HANDOFF.md` | Current state, next actions |
 
+## Docker Storage On Crisuflix
+
+Docker engine data lives in `illby/transient/docker-engine`, mounted at `/var/lib/docker`. The recursive `illby/transient` Sanoid policy disables automatic snapshots, and Docker waits for this mount before starting. Application bind data remains under `/mnt/illby/docker` with its existing restic and NFS policies. Do not mount the engine dataset beneath the NFS-exported `/mnt/illby/transient` path.
+
 ## Secrets
 
 Secrets use [agenix](https://github.com/ryantm/agenix) and are encrypted to SSH host keys plus user keys from `secrets.nix`.

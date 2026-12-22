@@ -1,8 +1,47 @@
 # HANDOFF
 
-Last updated: 2026-12-21 19:54 UTC
+Last updated: 2026-12-22 08:58 UTC
 
 ## Current State
+
+### Crisuflix Root Space Cleanup
+
+Emptied `/home/llego/.local/share/Trash`, reclaiming about 21G. After confirming
+all 57 containers were running, ran `sudo docker system prune -a -f` without
+`--volumes`. Docker reported 62.47GB reclaimed: images dropped from 106 to 58,
+and all 409 build-cache objects were removed. All 57 containers, 47 volumes,
+and 34 networks remain. `/var/lib/docker` settled from 116G to 58G after
+containerd cleanup completed.
+
+Immediately before the prune, root had 175G used and 41G available (82%).
+It currently has about 125G used and 92G available (58%). The Nix store grew
+by roughly 8G during this session, offsetting some of the savings.
+`immich_db_dumper` was unhealthy before migration; its post-restart health is
+still being observed.
+
+The ZFS migration and configuration activation completed in the
+`crisuflix-docker-engine-zfs` worktree. The checksum dry-run reported no
+differences. `illby/transient/docker-engine` is now mounted at `/var/lib/docker`
+with lz4, 128K records, atime off, xattr=sa, POSIX ACLs, case-sensitive names,
+and dedup off. It has no snapshots. The original data is preserved at
+`/var/lib/docker.pre-zfs` (57G); the compressed ZFS copy currently uses 42G.
+Root remains at about 125G used and 92G available until the old copy is removed.
+
+All 57 saved containers are running, and the container, volume, and network
+inventories match exactly. Docker has the expected `RequiresMountsFor` dependency
+and no systemd units are failed. OpenCloud and the podcast feed returned 200;
+Jellyfin returned 302. At the latest check, no containers were unhealthy; only
+`watchtower` and `immich_db_dumper` remained in their startup health window.
+The empty staging mountpoint was removed. The soak period is not complete.
+
+#### Top 3 Next Actions
+
+- Recheck container health and investigate `immich_db_dumper` if its pre-existing issue persists.
+- Complete the soak period and an approved reboot to verify boot-time mount ordering.
+- After separate approval, remove `/var/lib/docker.pre-zfs` to release the remaining 57G on root.
+
+Blockers: Health soak and reboot testing are pending. Deletion of the old ext4
+copy requires separate approval. No secrets were added to tracked files.
 
 ### RPi5 Touch Kiosk Cursor
 
