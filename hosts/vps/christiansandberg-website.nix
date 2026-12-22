@@ -1,10 +1,9 @@
 {
-  config,
   inputs,
   pkgs,
   ...
 }: let
-  net = config.networkVars;
+  port = 8082;
   website = pkgs.runCommand "christiansandberg-website" {} ''
     mkdir -p $out
     cp -r ${inputs.christiansandberg-website}/* $out/
@@ -12,7 +11,7 @@
 in {
   services.static-web-server = {
     enable = true;
-    listen = "127.0.0.1:${toString net.vps.website.port}";
+    listen = "127.0.0.1:${toString port}";
     root = "${website}";
   };
 
@@ -44,7 +43,7 @@ in {
 
     services.website.loadBalancer.servers = [
       {
-        url = "http://127.0.0.1:${toString net.vps.website.port}";
+        url = "http://127.0.0.1:${toString port}";
       }
     ];
   };

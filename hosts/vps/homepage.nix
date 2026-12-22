@@ -107,7 +107,7 @@
 in {
   services.homepage-dashboard = {
     enable = true;
-    listenPort = net.vps.homepage.port;
+    listenPort = 3000;
     allowedHosts = "cri.su";
 
     # The secret files contain HOMEPAGE_VAR_* environment variables used below.

@@ -4,7 +4,7 @@
   pkgs,
   ...
 }: let
-  net = config.networkVars;
+  port = 1411;
   hetznerS3Endpoint = "https://hel1.your-objectstorage.com";
 in {
   age.secrets."pocket-id-encryption-key" = {
@@ -22,7 +22,7 @@ in {
       APP_URL = "https://id.cri.su";
       TRUST_PROXY = true;
       HOST = "127.0.0.1";
-      PORT = net.vps.pocketId.port;
+      PORT = port;
     };
   };
 
@@ -66,7 +66,7 @@ in {
 
     services.pocket-id.loadBalancer.servers = [
       {
-        url = "http://127.0.0.1:${toString net.vps.pocketId.port}";
+        url = "http://127.0.0.1:${toString port}";
       }
     ];
   };

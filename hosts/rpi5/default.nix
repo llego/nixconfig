@@ -5,7 +5,9 @@
   lib,
   config,
   ...
-}: {
+}: let
+  homeAssistantUrl = "http://${config.networkVars.hosts.crisuflix}:${toString config.networkVars.crisuflix.homeAssistant.port}";
+in {
   system.stateVersion = "24.11";
 
   imports = [
@@ -36,7 +38,7 @@
   services.cage = {
     enable = true;
     user = username;
-    program = "${pkgs.chromium}/bin/chromium --app=http://crisuflix.tailnet.cri.su:8123/lovelace-wallmount/default_view --user-data-dir=/home/${username}/kiosk-profile --disk-cache-dir=/tmp/chromium-cache --kiosk --noerrdialogs --disable-infobars --no-first-run --ozone-platform=wayland --enable-features=OverlayScrollbar --start-maximized";
+    program = "${pkgs.chromium}/bin/chromium --app=${homeAssistantUrl}/lovelace-wallmount/default_view --user-data-dir=/home/${username}/kiosk-profile --disk-cache-dir=/tmp/chromium-cache --kiosk --noerrdialogs --disable-infobars --no-first-run --ozone-platform=wayland --enable-features=OverlayScrollbar --start-maximized";
   };
 
   # Cage shows a cursor when any libinput device has pointer capability.

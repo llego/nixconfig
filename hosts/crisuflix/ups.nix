@@ -1,10 +1,4 @@
-{config, ...}: let
-  net = config.networkVars;
-in {
-  networking.firewall.allowedTCPPorts = [
-    net.crisuflix.nut.port # NUT (UPS monitoring)
-  ];
-
+{...}: {
   power.ups = {
     enable = true;
     mode = "standalone";

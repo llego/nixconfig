@@ -129,6 +129,8 @@ flowchart TB
 | `docs/`      | Long-form notes             |
 | `HANDOFF.md` | Current state, next actions |
 
+`modules/core/networking-variables.nix` contains only shared host identities and cross-host service contracts. `networkVars.hosts` holds stable hostnames, `networkVars.tailnetIPs` holds IP literals, and host-local service ports stay beside their service configs so each host evaluates independently.
+
 ## Secrets
 
 Secrets use [agenix](https://github.com/ryantm/agenix) and are encrypted to SSH host keys plus user keys from `secrets.nix`.

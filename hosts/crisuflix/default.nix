@@ -8,6 +8,7 @@
   ...
 }: let
   net = config.networkVars;
+  nfsPorts = [111 2049 20048];
 in {
   system.stateVersion = "24.05";
 
@@ -340,20 +341,12 @@ in {
         5201 # iperf3
         9200 # OpenCloud
         9980 # Collabora
-        net.crisuflix.jellyfin.port # Jellyfin
+        8096 # Jellyfin
         # 45876 # Beszel Agent (opened by services.beszel.agent.openFirewall)
       ];
       interfaces.tailscale0 = {
-        allowedTCPPorts = [
-          net.nfs.rpcbind.port # NFS rpcbind
-          net.nfs.port # NFS
-          net.nfs.mountd.port # NFS mountd
-        ];
-        allowedUDPPorts = [
-          net.nfs.rpcbind.port # NFS rpcbind
-          net.nfs.port # NFS
-          net.nfs.mountd.port # NFS mountd
-        ];
+        allowedTCPPorts = nfsPorts;
+        allowedUDPPorts = nfsPorts;
       };
       # Homelable's scanner needs the backend on host networking (TCP 8020) to
       # discover LAN MAC addresses. Its frontend and MCP reach that backend

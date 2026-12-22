@@ -1,8 +1,52 @@
 # HANDOFF
 
-Last updated: 2026-12-22 09:59 UTC
+Last updated: 2026-12-22 11:08 UTC
 
 ## Current State
+
+### Networking Port Refactor
+
+Committed the Hermes removal as `8bb179c` (`Remove Hermes configuration`).
+The disabled agent module, Signal/Oura services, Crisuflix group membership,
+and Signal port option were removed. Existing runtime data on crisuflix was
+not deleted.
+
+The networking refactor moves the 17 remaining host-local port
+options into their respective host or module configs. It retains only four
+cross-host service ports in `networking-variables.nix`: ESPHome, OpenCode, Yle
+Podcast, and Home Assistant. Same-host consumers use canonical NixOS service
+options where available. Hostnames and IP literals are separated into `hosts`
+and `tailnetIPs`, and the rpi5 kiosk uses both shared values for its Home
+Assistant URL. All four host toplevels evaluated independently during the
+refactor; VPS and laptop dry-runs passed, and value checks confirmed the ports.
+
+Deployed VPS generation `kyx58x7…` with `nixos-rebuild switch`. Verified the
+active generation, service units (Gotify via `gotify-server.service`), expected
+listeners, Redis firewall rule and connectivity, generated Traefik backend URLs,
+local HTTP backends, and public/tailnet routes. No units are failed.
+
+Rebuilt crisuflix for the port refactor; the generation initially remained
+`iwyax45…`, with no Docker restart. After confirming that Home Assistant and
+`upsmon` consume NUT only over loopback, removed the global TCP/3493 firewall
+opening and deployed generation `9jff8ax…`; only `firewall.service` reloaded.
+Verified `upsc` returns `OL`, Home Assistant's NUT entities are live (`Online`,
+battery `100`, load `17`), the `upsmon` connection remains established, and no
+IPv4/IPv6 global NUT rule remains. All 57 containers are running with none
+unhealthy or starting, the ZFS Docker mount and old copy are preserved, and no
+units are failed. The ZFS soak continues. Rpi5 and laptop have not been deployed
+with this refactor. No secrets were added to tracked files.
+
+#### Top 3 Next Actions
+
+- After approval, deploy and verify rpi5 and laptop when convenient.
+- Decide whether to remove any existing Hermes runtime state, user, and group
+  from crisuflix; the repository commit did not delete live data.
+- Monitor the ZFS soak through 2026-12-24 09:47 UTC; remove the old ext4 copy
+  only afterward and with separate approval.
+
+Blockers: The ZFS soak continues through 2026-12-24 09:47 UTC, and deletion of
+the old ext4 copy still requires separate approval. No secrets were added to
+tracked files.
 
 ### Crisuflix Root Space Cleanup
 

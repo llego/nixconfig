@@ -5,6 +5,7 @@
   ...
 }: let
   net = config.networkVars;
+  mosquittoPort = 1883;
 in {
   networking.firewall = {
     # Allow Yamaha MusicCast to send UDP push events (position updates, state
@@ -20,10 +21,10 @@ in {
     '';
 
     allowedTCPPorts = [
-      net.crisuflix.musicAssistant.uiPort # Music Assistant (Web UI)
-      net.crisuflix.musicAssistant.streamPort # Music Assistant (Stream Server)
+      8095 # Music Assistant (Web UI)
+      8098 # Music Assistant (Stream Server)
       net.crisuflix.homeAssistant.port # Home Assistant
-      net.crisuflix.mosquitto.port # MQTT (Mosquitto)
+      mosquittoPort # MQTT (Mosquitto)
     ];
   };
 
@@ -57,7 +58,7 @@ in {
     logDest = ["syslog"];
     listeners = [
       {
-        port = 1883;
+        port = mosquittoPort;
         settings.allow_anonymous = false;
         users.mqtt_user = {
           acl = ["readwrite #"];

@@ -1,12 +1,13 @@
 # Provides reverse proxy with Redis for traefik-kop integration
 {config, ...}: let
   net = config.networkVars;
+  traefikPort = 8080;
 in {
   # Redis for traefik-kop (crisuflix publishes container routes here)
   services.redis.servers.traefik = {
     enable = true;
     bind = null;
-    port = net.vps.redis.port;
+    port = 6379;
     requirePassFile = config.age.secrets.traefik-redis-password.path;
     settings = {
       protected-mode = "no";
@@ -54,6 +55,9 @@ in {
       };
 
       entryPoints = {
+        traefik = {
+          address = ":${toString traefikPort}";
+        };
         web = {
           address = ":80";
           http.redirections.entryPoint = {
@@ -127,7 +131,7 @@ in {
 
       providers = {
         redis = {
-          endpoints = ["127.0.0.1:${toString net.vps.redis.port}"];
+          endpoints = ["127.0.0.1:${toString config.services.redis.servers.traefik.port}"];
           password = "$TRAEFIK_REDIS_PASSWORD";
           rootKey = "traefik";
         };
@@ -190,7 +194,7 @@ in {
         services = {
           homepage.loadBalancer.servers = [
             {
-              url = "http://127.0.0.1:${toString net.vps.homepage.port}";
+              url = "http://127.0.0.1:${toString config.services.homepage-dashboard.listenPort}";
             }
           ];
           esphome.loadBalancer.servers = [
@@ -210,7 +214,7 @@ in {
           ];
           traefik-api.loadBalancer.servers = [
             {
-              url = "http://127.0.0.1:${toString net.vps.traefik.port}";
+              url = "http://127.0.0.1:${toString traefikPort}";
             }
           ];
         };

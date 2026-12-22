@@ -1,10 +1,10 @@
-{config, ...}: let
-  net = config.networkVars;
+{...}: let
+  port = 3001;
 in {
   services.uptime-kuma = {
     enable = true;
     settings = {
-      PORT = toString net.vps.uptimeKuma.port;
+      PORT = toString port;
       HOST = "127.0.0.1";
     };
   };
@@ -20,7 +20,7 @@ in {
 
     services.uptime-kuma.loadBalancer.servers = [
       {
-        url = "http://127.0.0.1:${toString net.vps.uptimeKuma.port}";
+        url = "http://127.0.0.1:${toString port}";
       }
     ];
   };

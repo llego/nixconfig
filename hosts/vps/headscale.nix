@@ -4,15 +4,17 @@
   ...
 }: let
   net = config.networkVars;
+  headscalePort = 8085;
+  headplanePort = 8086;
 in {
   services.headscale = {
     enable = true;
     address = "0.0.0.0";
-    port = net.vps.headscale.port;
+    port = headscalePort;
 
     settings = {
       server_url = "https://headscale.cri.su";
-      listen_addr = "127.0.0.1:${toString net.vps.headscale.port}";
+      listen_addr = "127.0.0.1:${toString headscalePort}";
       trusted_proxies = ["127.0.0.1/32" "::1/128"];
       tls_cert_path = null;
       tls_key_path = null;
@@ -31,7 +33,7 @@ in {
             # Headscale extra_records do not wildcard-match. Route the private
             # service namespace to dnsmasq, which answers *.vpn.cri.su with the
             # VPS tailnet IP while keeping the public cri.su zone untouched.
-            "vpn.cri.su." = [net.hosts.vps];
+            "vpn.cri.su." = [net.tailnetIPs.vps];
             "home." = ["192.168.1.1"];
             "iot." = ["192.168.3.1"];
           };
@@ -93,8 +95,8 @@ in {
       # adding one Headscale DNS record per service.
       interface = "tailscale0";
       bind-interfaces = true;
-      listen-address = net.hosts.vps;
-      address = ["/vpn.cri.su/${net.hosts.vps}"];
+      listen-address = net.tailnetIPs.vps;
+      address = ["/vpn.cri.su/${net.tailnetIPs.vps}"];
       # Keep other query types for private names from leaking to public DNS.
       local = ["/vpn.cri.su/"];
 
@@ -113,12 +115,12 @@ in {
     wants = ["tailscaled.service"];
     preStart = ''
       for _ in $(seq 1 60); do
-        if ${pkgs.iproute2}/bin/ip addr show tailscale0 | ${pkgs.gnugrep}/bin/grep -q ${net.hosts.vps}; then
+        if ${pkgs.iproute2}/bin/ip addr show tailscale0 | ${pkgs.gnugrep}/bin/grep -q ${net.tailnetIPs.vps}; then
           exit 0
         fi
         sleep 1
       done
-      echo "Timed out waiting for ${net.hosts.vps} on tailscale0" >&2
+      echo "Timed out waiting for ${net.tailnetIPs.vps} on tailscale0" >&2
       exit 1
     '';
     serviceConfig = {
@@ -132,7 +134,7 @@ in {
     settings = {
       server = {
         host = "127.0.0.1";
-        port = net.vps.headplane.port;
+        port = headplanePort;
         base_url = "https://headplane.vpn.cri.su";
         cookie_secure = true;
         cookie_secret_path = config.age.secrets.headplane-cookie-secret.path;
@@ -188,14 +190,14 @@ in {
       headscale.loadBalancer = {
         servers = [
           {
-            url = "http://127.0.0.1:${toString net.vps.headscale.port}";
+            url = "http://127.0.0.1:${toString headscalePort}";
           }
         ];
         passHostHeader = true;
       };
       headplane.loadBalancer.servers = [
         {
-          url = "http://127.0.0.1:${toString net.vps.headplane.port}";
+          url = "http://127.0.0.1:${toString headplanePort}";
         }
       ];
     };
