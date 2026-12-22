@@ -21,7 +21,6 @@ in {
     ./home-automation.nix
     ./opencode.nix
     ./../../modules/yle-podcast.nix
-    # ./../../modules/hermes
     ./restic-backup.nix
     ./ups.nix
     ./disk-config.nix
@@ -209,7 +208,7 @@ in {
         ${pkgs.docker}/bin/docker network create --driver bridge traefik-home
     '';
   };
-  users.users.${username}.extraGroups = ["docker" "apps" "llego" "hermes"];
+  users.users.${username}.extraGroups = ["docker" "apps" "llego"];
 
   # Apps user for Docker containers (UID/GID 568)
   users.groups.apps = {
