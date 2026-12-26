@@ -120,6 +120,29 @@ in {
     };
   };
 
+  systemd.services.headscale = {
+    after = ["pocket-id.service" "traefik.service"];
+    wants = ["pocket-id.service" "traefik.service"];
+
+    preStart = ''
+      for _ in $(seq 1 20); do
+        if ${pkgs.curl}/bin/curl --fail --silent --max-time 2 \
+          --cacert /etc/ssl/certs/ca-certificates.crt \
+          https://id.cri.su/.well-known/openid-configuration > /dev/null 2>&1; then
+          exit 0
+        fi
+        sleep 1
+      done
+      echo "Timed out waiting for Pocket ID OIDC discovery" >&2
+      exit 1
+    '';
+  };
+
+  systemd.services.headplane = {
+    after = ["headscale.service"];
+    wants = ["headscale.service"];
+  };
+
   services.dnsmasq = {
     enable = true;
     resolveLocalQueries = false;

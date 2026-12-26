@@ -1,6 +1,6 @@
 # HANDOFF
 
-Last updated: 2026-12-26 20:24 UTC
+Last updated: 2026-12-26 20:27 UTC
 
 ## Current State
 
@@ -24,10 +24,12 @@ Crisuflix was switched from a separate SSH shell. Active generation is
 Dry activation and the switch successfully decrypted all 14 secrets with the
 host key.
 
-VPS deployment is approved. Prechecks passed on generation `kyx58x7…`: sudo is
-available, the host key matches the secret recipient, no units are failed, and
-all critical services are active. The migration will be committed before VPS
-dry activation and switch.
+VPS deployment is approved. Commit `148d4ca` was created and dry activation
+passed for all 19 secrets. The first switch hit a Headscale startup race while
+Pocket ID was restarting and returned status 4; Headscale then recovered on its
+automatic restart. All 19 deployed secrets and the critical services/routes have
+since verified successfully. A follow-up commit adds an OIDC readiness gate and
+startup ordering before repeating the switch.
 
 Homelable was removed from the repository: its OpenCode MCP entry, API-key
 declaration and ciphertext, shell and systemd credential wiring, and
@@ -70,15 +72,16 @@ Validation passed:
 
 #### Top 3 Next Actions
 
-- Commit the staged migration, then dry-activate and switch VPS. Verify all 19
-  secrets, critical services, public/tailnet routes, and restic timer.
+- Commit the Headscale readiness fix and repeat the VPS switch. Confirm a clean
+  start, all 19 secrets, critical services, public/tailnet routes, and restic timer.
 - After VPS verification, decide whether to remove its legacy `/run/agenix`
   runtime plaintext and record the deployment and commit status here.
 - With separate approval, build and test `laptop` and `rpi5` before deploying
   them. Review the apparently unused `headscale-oidc-client-secret`,
   `restic-storj-password`, and `storj-s3-credentials` declarations.
 
-Blockers: VPS dry activation and switch are in progress; `laptop` and `rpi5`
+Blockers: The first VPS switch returned status 4 due to the Headscale/Pocket ID
+startup race; the readiness fix awaits its final switch. `laptop` and `rpi5`
 remain unbuilt. The external Homelable Docker stack and data remain intentionally
 untouched. No plaintext secrets were added to tracked files; only encrypted
 `.enc` ciphertext was added.
