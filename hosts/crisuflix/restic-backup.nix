@@ -19,17 +19,6 @@ in {
     ./../../modules/restic-hetzner.nix
   ];
 
-  security.nix-secrets.secrets = {
-    restic-storj-password = {
-      recipients = ["crisuflix"];
-    };
-
-    storj-s3-credentials = {
-      recipients = ["crisuflix"];
-      path = "/var/lib/restic/storj-s3-credentials";
-    };
-  };
-
   # Install restic
   environment.systemPackages = with pkgs; [restic];
 

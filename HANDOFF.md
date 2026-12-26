@@ -1,13 +1,13 @@
 # HANDOFF
 
-Last updated: 2026-12-26 21:13 UTC
+Last updated: 2026-12-26 21:41 UTC
 
 ## Current State
 
-### Agenix to nix-secrets Migration and Homelable Removal (Crisuflix and VPS Symlinks Deployed; Trimming Bug Pending)
+### Agenix to nix-secrets Migration and Homelable Removal (Unused Secret Removal In Progress; Trimming Bug Pending)
 
-Code changes are committed through `55914c5`; this handoff update is staged.
-All 33 remaining secrets use armored `.enc` ciphertext in `nixconfig/secrets`; the agenix input, module,
+Code changes are committed through `1a5ca9f`; this handoff update is staged.
+Thirty remaining secrets use armored `.enc` ciphertext in `nixconfig/secrets`; the agenix input, module,
 `secrets.nix`, central registry, and custom `hosts` field are removed.
 Declarations now live beside consumers in host/service modules or in focused
 shared modules. `modules/core/nix-secrets.nix` defines recipient aliases,
@@ -18,6 +18,12 @@ owns `bandcamp-cookie` and is imported by both hosts, which also installs the
 downloader packages on crisuflix.
 `modules/restic-hetzner.nix` owns the shared restic secret declarations and
 common backup settings, imported only by `restic-backup.nix` and `pocketid.nix`.
+
+Unused-secret removal is staged after the repository audit and your confirmation
+that external/manual consumers are unrelated. Deleting three declarations and
+ciphertexts leaves 30 unique secrets: crisuflix 12, VPS 18, laptop 6, and rpi5 2.
+Builds passed for crisuflix `xyxiz1a…` and VPS `s9p8hp4…`; deployment and custom
+Storj-link cleanup are pending.
 
 Crisuflix active generation `7rci1xn…` matches the tree through `55914c5`.
 Previous generation `ffc12l1…` and original generation `9jff8ax…` remain
@@ -47,10 +53,10 @@ Validation passed:
 
 - Every original agenix plaintext was compared byte-for-byte with its migrated
   ciphertext before the `.age` files were removed.
-- Final `crisuflix`/`vps` manifests contain 14 and 19 secrets. Homelable accounts
-  for the latest crisuflix reduction; the earlier VPS reduction removed only
-  `git-signing-key` and `bandcamp-cookie`. Other names, paths, ownership, modes,
-  and compatibility settings are unchanged.
+- Final `crisuflix`/`vps` manifests contain 12 and 18 secrets after the unused
+  removals. Laptop and rpi5 remain at 6 and 2, for 30 unique secrets total. All
+  remaining names, paths, ownership, modes, recipients, and compatibility settings
+  are unchanged.
 - Recipient changes remove `vps` and `rpi5` from `ha-mcp-token`,
   `git-signing-key`, and `bandcamp-cookie`. Each was rekeyed and verified
   plaintext-identical. Crisuflix Git configuration is unchanged; VPS Git signing
@@ -86,23 +92,24 @@ Validation passed:
   after approval; the independent `nix-secrets` runtime and all services remain healthy.
 - Full evaluated `services.restic.backups` configurations are byte-for-byte
   unchanged after consolidating common settings in `modules/restic-hetzner.nix`.
-- All modified Nix files parse and all 33 ciphertext headers are valid. Latest
-  crisuflix generation `7rci1xn…` and VPS generation `lzh8dc0…` are active and
-  verified. VPS awaits the `55914c5` user-path rollout; laptop and rpi5 were not
-  built or deployed for the symlink edit.
+- All modified Nix files parse and all 30 ciphertext headers are valid. Builds
+  passed for crisuflix `xyxiz1a…` and VPS `s9p8hp4…`. Previous generations
+  `7rci1xn…` and `lzh8dc0…` remain active until the removal rollout; laptop and
+  rpi5 were not built for this edit.
 
 #### Top 3 Next Actions
 
-- Review and commit the final deployment record in this handoff.
-- Track the upstream `decrypt_stream` trimming fix before expecting actual newline
-  removal; current deployments preserve bytes.
-- Roll out the `55914c5` user-path commit to VPS and default symlinks to laptop
-  and rpi5 after separate approval and reboot tests. Review the apparently unused
-  `headscale-oidc-client-secret`, `restic-storj-password`, and
-  `storj-s3-credentials` declarations separately.
+- Commit the unused-secret removal, then dry-activate and deploy VPS followed by
+  crisuflix from a separate terminal. Verify 18 and 12 secrets respectively.
+- After verification and separate approval, remove the stale custom link
+  `/var/lib/restic/storj-s3-credentials`; default-path links disappear during
+  atomic activation. Keep previous generations for rollback.
+- Track the upstream `decrypt_stream` trimming fix, then roll out `55914c5` to
+  VPS and default symlinks to laptop and rpi5 with reboot tests.
 
-Blockers: Actual newline trimming is blocked by the locked upstream bug; VPS
-awaits the `55914c5` user-path rollout, and laptop/rpi5 await the symlink rollout. The external Homelable Docker stack and data remain intentionally
+Blockers: Actual newline trimming is blocked by the locked upstream bug; the
+unused-secret deployments and custom Storj-link cleanup are pending. VPS also
+awaits `55914c5`, and laptop/rpi5 await the symlink rollout. The external Homelable Docker stack and data remain intentionally
 untouched. No plaintext secrets were added to tracked files; only encrypted
 `.enc` ciphertext was added.
 

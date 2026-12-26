@@ -20,12 +20,6 @@ in {
       group = "headscale";
     };
 
-    headscale-oidc-client-secret = {
-      recipients = ["vps"];
-      owner = "headscale";
-      group = "headscale";
-    };
-
     pocket-id-headscale-client-secret = {
       recipients = ["vps"];
       owner = "headscale";
