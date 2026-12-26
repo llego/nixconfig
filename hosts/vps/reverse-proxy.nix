@@ -6,31 +6,26 @@ in {
   security.nix-secrets.secrets = {
     traefik-redis-password = {
       recipients = ["vps"];
-      trimTrailingNewline = false;
       isSymlink = false;
     };
 
     desec-dns-token = {
       recipients = ["vps"];
-      trimTrailingNewline = false;
       isSymlink = false;
     };
 
     hetzner-dns-token-env-variable = {
       recipients = ["vps"];
-      trimTrailingNewline = false;
       isSymlink = false;
     };
 
     traefik-redis-env-vps = {
       recipients = ["vps"];
-      trimTrailingNewline = false;
       isSymlink = false;
     };
 
     captcha-protect-turnstile = {
       recipients = ["vps"];
-      trimTrailingNewline = false;
       isSymlink = false;
     };
   };

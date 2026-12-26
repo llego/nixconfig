@@ -8,7 +8,6 @@
 
   security.nix-secrets.secrets.tailscale-preauth-vps = {
     recipients = ["vps"];
-    trimTrailingNewline = false;
     isSymlink = false;
   };
 

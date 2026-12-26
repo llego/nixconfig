@@ -10,7 +10,6 @@ in {
   # --service also registers this foreground process for local CLI discovery/pairing.
   security.nix-secrets.secrets.opencode-server-env = {
     recipients = ["crisuflix"];
-    trimTrailingNewline = false;
     isSymlink = false;
   };
 

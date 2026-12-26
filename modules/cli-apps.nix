@@ -14,7 +14,6 @@
       recipients = ["crisuflix" "laptop"];
       owner = username;
       group = "users";
-      trimTrailingNewline = false;
       isSymlink = false;
     };
 
@@ -22,7 +21,6 @@
       recipients = ["laptop" "crisuflix"];
       owner = username;
       group = "users";
-      trimTrailingNewline = false;
       isSymlink = false;
     };
   };

@@ -48,7 +48,6 @@ in {
   };
   security.nix-secrets.secrets.yle-podcast-gotify-token = {
     recipients = ["crisuflix"];
-    trimTrailingNewline = false;
     isSymlink = false;
   };
 

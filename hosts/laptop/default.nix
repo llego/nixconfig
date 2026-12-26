@@ -31,7 +31,6 @@
 
   security.nix-secrets.secrets.tailscale-preauth-laptop = {
     recipients = ["laptop"];
-    trimTrailingNewline = false;
     isSymlink = false;
   };
 

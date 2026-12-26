@@ -10,7 +10,6 @@ in {
   security.nix-secrets.secrets = {
     esphome-dashboard-env = {
       recipients = ["crisuflix"];
-      trimTrailingNewline = false;
       isSymlink = false;
     };
 

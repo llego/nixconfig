@@ -38,7 +38,6 @@ in {
     recipients = ["vps"];
     mode = "0440";
     group = "hetzner-ddns";
-    trimTrailingNewline = false;
     isSymlink = false;
   };
 

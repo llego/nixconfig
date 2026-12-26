@@ -14,7 +14,6 @@
     recipients = ["laptop"];
     owner = username;
     group = "users";
-    trimTrailingNewline = false;
     isSymlink = false;
   };
 
