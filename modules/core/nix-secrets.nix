@@ -41,12 +41,5 @@
     defaultGroup = "root";
     defaultMode = "0400";
 
-    # Beszel is used by all hosts
-    secrets.beszel-env = {
-      recipients = ["allHosts"];
-      path = "/var/lib/beszel-agent/env";
-      mode = "0640";
-      group = "beszel-agent";
-    };
   };
 }

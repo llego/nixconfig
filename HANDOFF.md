@@ -1,12 +1,12 @@
 # HANDOFF
 
-Last updated: 2026-12-26 21:04 UTC
+Last updated: 2026-12-26 21:13 UTC
 
 ## Current State
 
-### Agenix to nix-secrets Migration and Homelable Removal (VPS Symlinks Deployed; Trimming Bug Pending)
+### Agenix to nix-secrets Migration and Homelable Removal (Crisuflix and VPS Symlinks Deployed; Trimming Bug Pending)
 
-Code changes are committed through `12ed21f`; this handoff update is staged.
+Code changes are committed through `55914c5`; this handoff update is staged.
 All 33 remaining secrets use armored `.enc` ciphertext in `nixconfig/secrets`; the agenix input, module,
 `secrets.nix`, central registry, and custom `hosts` field are removed.
 Declarations now live beside consumers in host/service modules or in focused
@@ -19,16 +19,16 @@ downloader packages on crisuflix.
 `modules/restic-hetzner.nix` owns the shared restic secret declarations and
 common backup settings, imported only by `restic-backup.nix` and `pocketid.nix`.
 
-Crisuflix active generation `ffc12l1…` matches the tree through `366f804`; it
-has not been deployed for the later storagePath or symlink commits. Previous
-generation `jfvbpvr…` and original generation `9jff8ax…` remain available for
-rollback. Its active manifest contains 14 secrets with trimming enabled and
-symlinks disabled.
+Crisuflix active generation `7rci1xn…` matches the tree through `55914c5`.
+Previous generation `ffc12l1…` and original generation `9jff8ax…` remain
+available for rollback. Its active manifest contains 14 secrets with trimming
+and symlinks enabled, the username-based storagePath, and host plus user
+identities.
 
 VPS is deployed on generation `lzh8dc0…` from commits through `12ed21f`. The
 switch and dependent service restarts completed successfully. Previous
 generation `9ppkawvs…` and original generation `kyx58x7…` remain available for
-rollback.
+rollback. VPS has not been deployed for the latest user-path commit `55914c5`.
 
 Homelable was removed from the repository: its OpenCode MCP entry, API-key
 declaration and ciphertext, shell and systemd credential wiring, and
@@ -39,8 +39,9 @@ or networks are present.
 All `trimTrailingNewline` and `isSymlink` overrides are removed and defaults are
 true. The locked `nix-secrets` 0.13.1 `decrypt_stream` bug currently preserves
 trailing newlines, so deployments remain byte-identical rather than trimmed.
-VPS now uses symlinks; crisuflix, laptop, and rpi5 still need that rollout.
-Ciphertext storage remains in this repository as requested.
+Crisuflix and VPS now use symlinks; laptop and rpi5 still need that rollout.
+VPS also needs the latest user-path commit. Ciphertext storage remains in this
+repository as requested.
 
 Validation passed:
 
@@ -57,13 +58,14 @@ Validation passed:
 - OpenCode JSON parses, its only loaded MCP credential is `ha-mcp-token`, shell
   initialization retains only `HA_MCP_TOKEN`, and firewall interfaces are limited
   to `br0` and `tailscale0`.
-- All 14 deployed secrets are regular files with the expected owner, group, mode,
-  and byte-for-byte ciphertext content. OpenCode returns HTTP 200, Git signing uses
-  the new path, all six restic timers exist, Tailscale is `100.64.10.1`, and UPS
-  status is `OL`.
+- All 14 crisuflix secrets are symlinks with valid ramfs targets, expected target
+  owner/group/mode, and byte-for-byte ciphertext content. OpenCode returns HTTP 200,
+  the Git key matches `allowed_signers`, all six restic timers exist, Tailscale is
+  `100.64.10.1`, and UPS status is `OL`.
 - No units are failed, 54 containers are running with none unhealthy or starting,
   and IPv4/IPv6 firewall rules contain no Homelable entries. Previous generation
-  `jfvbpvr…` is available for rollback.
+  `ffc12l1…` is available for rollback. Verification was read-only; no services
+  were restarted during this check.
 - Legacy `/run/agenix` and its `/run/agenix.d` tmpfs mount were removed after
   verification; the active `nix-secrets` runtime is independent and remains healthy.
 - All 19 VPS secrets are symlinks with valid ramfs targets, expected target
@@ -78,13 +80,15 @@ Validation passed:
   `lzh8dc0…`. All 19 links and targets verified with original content; dependent
   services restarted successfully, routes are healthy, and a read-only restic
   repository check passed. Previous generation `9ppkawvs…` remains available.
+- Commit `55914c5` added username-based CLI paths and deployed crisuflix generation
+  `7rci1xn…`; all 14 links and a read-only restic repository check passed.
 - The VPS legacy `/run/agenix` symlink and `/run/agenix.d` tmpfs mount were removed
   after approval; the independent `nix-secrets` runtime and all services remain healthy.
 - Full evaluated `services.restic.backups` configurations are byte-for-byte
   unchanged after consolidating common settings in `modules/restic-hetzner.nix`.
 - All modified Nix files parse and all 33 ciphertext headers are valid. Latest
-  VPS generation `lzh8dc0…` is active and verified; crisuflix remains on
-  `ffc12l1…` pending the storagePath/symlink rollout. Laptop and rpi5 were not
+  crisuflix generation `7rci1xn…` and VPS generation `lzh8dc0…` are active and
+  verified. VPS awaits the `55914c5` user-path rollout; laptop and rpi5 were not
   built or deployed for the symlink edit.
 
 #### Top 3 Next Actions
@@ -92,14 +96,13 @@ Validation passed:
 - Review and commit the final deployment record in this handoff.
 - Track the upstream `decrypt_stream` trimming fix before expecting actual newline
   removal; current deployments preserve bytes.
-- After separate approval, roll out storagePath and default symlinks to
-  crisuflix, laptop, and rpi5 with reboot tests. Review the apparently unused
+- Roll out the `55914c5` user-path commit to VPS and default symlinks to laptop
+  and rpi5 after separate approval and reboot tests. Review the apparently unused
   `headscale-oidc-client-secret`, `restic-storj-password`, and
   `storj-s3-credentials` declarations separately.
 
-Blockers: Actual newline trimming is blocked by the locked upstream bug;
-crisuflix, laptop, and rpi5 have not been deployed for the latest storagePath or
-symlink commits. The external Homelable Docker stack and data remain intentionally
+Blockers: Actual newline trimming is blocked by the locked upstream bug; VPS
+awaits the `55914c5` user-path rollout, and laptop/rpi5 await the symlink rollout. The external Homelable Docker stack and data remain intentionally
 untouched. No plaintext secrets were added to tracked files; only encrypted
 `.enc` ciphertext was added.
 
