@@ -1,5 +1,7 @@
 {
+  config,
   inputs,
+  username,
   reporoot,
   ...
 }: {
@@ -10,7 +12,16 @@
   security.nix-secrets = {
     enable = true;
     storage = reporoot + "/secrets";
-    storagePath = "/home/llego/nixconfig/secrets";
+    storagePath = "/home/${username}/nixconfig/secrets";
+    identityPaths = [
+      "/var/lib/nix-secrets/identities.txt"
+    ] ++ (map (key: key.path) (
+      builtins.filter
+        (key: builtins.elem key.type [ "ed25519" "rsa" ])
+        config.services.openssh.hostKeys
+    )) ++ [
+      "/home/${username}/.ssh/id_ed25519"
+    ];
 
     recipientAliases = {
       # SSH host public keys
