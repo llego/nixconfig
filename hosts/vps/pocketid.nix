@@ -15,7 +15,6 @@ in {
     recipients = ["vps"];
     owner = config.services.pocket-id.user;
     group = config.services.pocket-id.group;
-    trimTrailingNewline = false;
     isSymlink = false;
   };
 

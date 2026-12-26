@@ -2,7 +2,6 @@
   security.nix-secrets.secrets.nut-password = {
     recipients = ["crisuflix"];
     path = "/run/keys/nut-password";
-    trimTrailingNewline = false;
     isSymlink = false;
   };
 

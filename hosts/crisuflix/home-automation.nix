@@ -18,7 +18,6 @@ in {
       recipients = ["crisuflix"];
       owner = "mosquitto";
       group = "mosquitto";
-      trimTrailingNewline = false;
       isSymlink = false;
     };
   };

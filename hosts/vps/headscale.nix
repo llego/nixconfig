@@ -12,7 +12,6 @@ in {
       recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
-      trimTrailingNewline = false;
       isSymlink = false;
     };
 
@@ -20,7 +19,6 @@ in {
       recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
-      trimTrailingNewline = false;
       isSymlink = false;
     };
 
@@ -28,7 +26,6 @@ in {
       recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
-      trimTrailingNewline = false;
       isSymlink = false;
     };
 
