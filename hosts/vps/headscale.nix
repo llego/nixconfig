@@ -7,6 +7,40 @@
   headscalePort = 8085;
   headplanePort = 8086;
 in {
+  security.nix-secrets.secrets = {
+    headplane-cookie-secret = {
+      recipients = ["vps"];
+      owner = "headscale";
+      group = "headscale";
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    headscale-api-key = {
+      recipients = ["vps"];
+      owner = "headscale";
+      group = "headscale";
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    headscale-oidc-client-secret = {
+      recipients = ["vps"];
+      owner = "headscale";
+      group = "headscale";
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    pocket-id-headscale-client-secret = {
+      recipients = ["vps"];
+      owner = "headscale";
+      group = "headscale";
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+  };
+
   services.headscale = {
     enable = true;
     address = "0.0.0.0";
@@ -76,7 +110,7 @@ in {
         # services resolve the same OIDC subject for each user.
         issuer = "https://id.cri.su";
         client_id = "5fc8cf12-7a93-4d30-ae98-b20eddb9d9f3";
-        client_secret_path = config.age.secrets.pocket-id-headscale-client-secret.path;
+        client_secret_path = config.security.nix-secrets.secrets.pocket-id-headscale-client-secret.path;
         scope = ["openid" "profile" "email" "groups"];
         pkce = {
           enabled = true;
@@ -137,13 +171,13 @@ in {
         port = headplanePort;
         base_url = "https://headplane.vpn.cri.su";
         cookie_secure = true;
-        cookie_secret_path = config.age.secrets.headplane-cookie-secret.path;
+        cookie_secret_path = config.security.nix-secrets.secrets.headplane-cookie-secret.path;
       };
       headscale = {
         url = "https://headscale.cri.su";
         public_url = "https://headscale.cri.su";
         config_path = config.services.headscale.configFile;
-        api_key_path = config.age.secrets.headscale-api-key.path;
+        api_key_path = config.security.nix-secrets.secrets.headscale-api-key.path;
       };
       oidc = {
         # Explicitly enable Pocket ID SSO; the module defaults this to false.
@@ -152,7 +186,7 @@ in {
         disable_api_key_login = true;
         issuer = "https://id.cri.su";
         client_id = "5fc8cf12-7a93-4d30-ae98-b20eddb9d9f3";
-        client_secret_path = config.age.secrets.pocket-id-headscale-client-secret.path;
+        client_secret_path = config.security.nix-secrets.secrets.pocket-id-headscale-client-secret.path;
         use_pkce = true;
         token_endpoint_auth_method = "client_secret_basic";
       };

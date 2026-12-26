@@ -7,15 +7,22 @@
   port = 1411;
   hetznerS3Endpoint = "https://hel1.your-objectstorage.com";
 in {
-  age.secrets."pocket-id-encryption-key" = {
+  imports = [
+    ./../../modules/restic-hetzner.nix
+  ];
+
+  security.nix-secrets.secrets."pocket-id-encryption-key" = {
+    recipients = ["vps"];
     owner = config.services.pocket-id.user;
     group = config.services.pocket-id.group;
+    trimTrailingNewline = false;
+    isSymlink = false;
   };
 
   services.pocket-id = {
     enable = true;
     credentials = {
-      ENCRYPTION_KEY = config.age.secrets."pocket-id-encryption-key".path;
+      ENCRYPTION_KEY = config.security.nix-secrets.secrets."pocket-id-encryption-key".path;
     };
     settings = {
       # <https://pocket-id.org/docs/configuration/environment-variables>
@@ -35,15 +42,8 @@ in {
       ''}"
     ];
     extraBackupArgs = ["--stdin-filename pocket-id-export.zip"];
-    passwordFile = config.age.secrets.restic-hetzner-password.path;
-    environmentFile = config.age.secrets.hetzner-s3-credentials.path;
+    inherit (config.resticHetzner.commonSettings) pruneOpts timerConfig passwordFile environmentFile;
     initialize = true;
-    pruneOpts = ["--keep-daily 30" "--keep-monthly 12"];
-    timerConfig = {
-      OnCalendar = "*-*-* 04:00:00";
-      Persistent = true;
-      RandomizedDelaySec = "5m";
-    };
   };
 
   # Export uses the same relative data paths, settings and credentials as the server.

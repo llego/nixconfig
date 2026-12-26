@@ -34,6 +34,14 @@ in {
     };
   };
 
+  security.nix-secrets.secrets.hetzner-dns-token = {
+    recipients = ["vps"];
+    mode = "0440";
+    group = "hetzner-ddns";
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   services.hetzner_ddns = {
     enable = true;
     zones = [
@@ -63,7 +71,7 @@ in {
       }
     ];
     protections = true;
-    api_key = config.age.secrets.hetzner-dns-token.path;
+    api_key = config.security.nix-secrets.secrets.hetzner-dns-token.path;
   };
 
   users.groups.hetzner-ddns = {};

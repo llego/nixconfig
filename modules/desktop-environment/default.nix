@@ -10,6 +10,14 @@
     ./noctalia.nix
   ];
 
+  security.nix-secrets.secrets.gotify-desktop-token = {
+    recipients = ["laptop"];
+    owner = username;
+    group = "users";
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   environment.systemPackages = with pkgs; [
     nautilus
     gnome-text-editor

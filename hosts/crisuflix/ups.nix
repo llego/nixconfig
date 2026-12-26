@@ -1,4 +1,11 @@
-{...}: {
+{config, ...}: {
+  security.nix-secrets.secrets.nut-password = {
+    recipients = ["crisuflix"];
+    path = "/run/keys/nut-password";
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   power.ups = {
     enable = true;
     mode = "standalone";
@@ -29,7 +36,7 @@
     };
 
     users.upsmon = {
-      passwordFile = "/run/keys/nut-password";
+      passwordFile = config.security.nix-secrets.secrets.nut-password.path;
       upsmon = "primary";
     };
   };

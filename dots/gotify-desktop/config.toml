@@ -1,6 +1,6 @@
 [gotify]
 url = "wss://gotify.vpn.cri.su:443"
-token = { command = "cat /run/agenix/gotify-desktop-token" }
+token = { command = "cat /run/nix-secrets/secrets/gotify-desktop-token" }
 
 # optional, if true, deletes messages that have been handled, defaults to false
 # auto_delete = true

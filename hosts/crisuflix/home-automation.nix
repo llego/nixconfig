@@ -7,6 +7,22 @@
   net = config.networkVars;
   mosquittoPort = 1883;
 in {
+  security.nix-secrets.secrets = {
+    esphome-dashboard-env = {
+      recipients = ["crisuflix"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    mosquitto-mqtt-user-password = {
+      recipients = ["crisuflix"];
+      owner = "mosquitto";
+      group = "mosquitto";
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+  };
+
   networking.firewall = {
     # Allow Yamaha MusicCast to send UDP push events (position updates, state
     # changes) back to Music Assistant on its ephemeral UDP port. The Yamaha
@@ -45,7 +61,7 @@ in {
       BindPaths = [
         "/mnt/illby/appstorage/esphome:/var/lib/esphome"
       ];
-      EnvironmentFile = config.age.secrets.esphome-dashboard-env.path;
+      EnvironmentFile = config.security.nix-secrets.secrets.esphome-dashboard-env.path;
       ExecStart = lib.mkForce "${pkgs.esphome-device-builder}/bin/esphome-device-builder --host 0.0.0.0 --port ${toString net.crisuflix.esphome.uiPort} /var/lib/esphome";
     };
   };
@@ -62,7 +78,7 @@ in {
         settings.allow_anonymous = false;
         users.mqtt_user = {
           acl = ["readwrite #"];
-          passwordFile = config.age.secrets.mosquitto-mqtt-user-password.path;
+          passwordFile = config.security.nix-secrets.secrets.mosquitto-mqtt-user-password.path;
         };
       }
     ];

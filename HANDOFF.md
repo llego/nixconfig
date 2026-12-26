@@ -1,8 +1,87 @@
 # HANDOFF
 
-Last updated: 2026-12-22 18:40 UTC
+Last updated: 2026-12-26 20:24 UTC
 
 ## Current State
+
+### Agenix to nix-secrets Migration and Homelable Removal (Crisuflix Deployed; VPS Deployment In Progress)
+
+The full cutover and module-native refactor are staged. All 33 remaining
+secrets use armored `.enc` ciphertext in `nixconfig/secrets`; the agenix input, module,
+`secrets.nix`, central registry, and custom `hosts` field are removed.
+Declarations now live beside consumers in host/service modules or in focused
+shared modules. `modules/core/nix-secrets.nix` defines recipient aliases,
+`defaultRecipients = [ "user" ]`, and common ownership and permission defaults.
+`modules/cli-apps.nix` owns the MCP declarations and shell environment consumer,
+and limits Git signing to `crisuflix` and `laptop`. `modules/downloaders.nix`
+owns `bandcamp-cookie` and is imported by both hosts, which also installs the
+downloader packages on crisuflix.
+`modules/restic-hetzner.nix` owns the shared restic secret declarations and
+common backup settings, imported only by `restic-backup.nix` and `pocketid.nix`.
+
+Crisuflix was switched from a separate SSH shell. Active generation is
+`jfvbpvr…`; previous generation `9jff8ax…` remains available for rollback.
+Dry activation and the switch successfully decrypted all 14 secrets with the
+host key.
+
+VPS deployment is approved. Prechecks passed on generation `kyx58x7…`: sudo is
+available, the host key matches the secret recipient, no units are failed, and
+all critical services are active. The migration will be committed before VPS
+dry activation and switch.
+
+Homelable was removed from the repository: its OpenCode MCP entry, API-key
+declaration and ciphertext, shell and systemd credential wiring, and
+`br-homelable` firewall rule are gone. The external Docker stack and data under
+`/mnt/illby/docker` were intentionally left untouched; no matching containers
+or networks are present.
+
+Existing `trimTrailingNewline = false` and `isSymlink = false` settings remain
+for compatibility. Moving to upstream defaults requires a separate runtime
+audit. Ciphertext storage remains in this repository as requested.
+
+Validation passed:
+
+- Every original agenix plaintext was compared byte-for-byte with its migrated
+  ciphertext before the `.age` files were removed.
+- Final `crisuflix`/`vps` manifests contain 14 and 19 secrets. Homelable accounts
+  for the latest crisuflix reduction; the earlier VPS reduction removed only
+  `git-signing-key` and `bandcamp-cookie`. Other names, paths, ownership, modes,
+  and compatibility settings are unchanged.
+- Recipient changes remove `vps` and `rpi5` from `ha-mcp-token`,
+  `git-signing-key`, and `bandcamp-cookie`. Each was rekeyed and verified
+  plaintext-identical. Crisuflix Git configuration is unchanged; VPS Git signing
+  configuration was removed with the secret scope.
+- OpenCode JSON parses, its only loaded MCP credential is `ha-mcp-token`, shell
+  initialization retains only `HA_MCP_TOKEN`, and firewall interfaces are limited
+  to `br0` and `tailscale0`.
+- All 14 deployed secrets are regular files with the expected owner, group, mode,
+  and byte-for-byte decrypted content. OpenCode returns HTTP 200, Git signing uses
+  the new path, all six restic timers exist, Tailscale is `100.64.10.1`, and UPS
+  status is `OL`.
+- No units are failed, all 54 container names are unchanged with none unhealthy or
+  starting, and IPv4/IPv6 firewall rules contain no Homelable entries. The previous
+  generation is available for rollback.
+- Legacy `/run/agenix` and its `/run/agenix.d` tmpfs mount were removed after
+  verification; the active `nix-secrets` runtime is independent and remains healthy.
+- Full evaluated `services.restic.backups` configurations are byte-for-byte
+  unchanged after consolidating common settings in `modules/restic-hetzner.nix`.
+- All modified Nix files parse, all 33 ciphertext headers are valid, and the
+  final `crisuflix` and `vps` toplevel builds pass. No other host was built.
+
+#### Top 3 Next Actions
+
+- Commit the staged migration, then dry-activate and switch VPS. Verify all 19
+  secrets, critical services, public/tailnet routes, and restic timer.
+- After VPS verification, decide whether to remove its legacy `/run/agenix`
+  runtime plaintext and record the deployment and commit status here.
+- With separate approval, build and test `laptop` and `rpi5` before deploying
+  them. Review the apparently unused `headscale-oidc-client-secret`,
+  `restic-storj-password`, and `storj-s3-credentials` declarations.
+
+Blockers: VPS dry activation and switch are in progress; `laptop` and `rpi5`
+remain unbuilt. The external Homelable Docker stack and data remain intentionally
+untouched. No plaintext secrets were added to tracked files; only encrypted
+`.enc` ciphertext was added.
 
 ### Networking Port Refactor
 

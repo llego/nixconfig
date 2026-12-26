@@ -18,6 +18,7 @@ in {
     ./../../modules/hjem.nix
     ./../../modules/cli-basic.nix
     ./../../modules/cli-apps.nix
+    ./../../modules/downloaders.nix
     ./beets.nix
     ./home-automation.nix
     ./opencode.nix
@@ -141,8 +142,14 @@ in {
   };
 
   # Subnet router for home + IoT VLANs
+  security.nix-secrets.secrets.tailscale-preauth-crisuflix = {
+    recipients = ["crisuflix"];
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   services.tailscale = {
-    authKeyFile = config.age.secrets.tailscale-preauth-crisuflix.path;
+    authKeyFile = config.security.nix-secrets.secrets.tailscale-preauth-crisuflix.path;
     useRoutingFeatures = "both";
     extraUpFlags = [
       "--advertise-routes=192.168.1.0/24,192.168.3.0/24"
@@ -348,11 +355,6 @@ in {
         allowedTCPPorts = nfsPorts;
         allowedUDPPorts = nfsPorts;
       };
-      # Homelable's scanner needs the backend on host networking (TCP 8020) to
-      # discover LAN MAC addresses. Its frontend and MCP reach that backend
-      # through this dedicated Docker bridge, so allow the port on this
-      # interface only—not on the LAN or tailnet interfaces.
-      interfaces.br-homelable.allowedTCPPorts = [8020];
       interfaces.br0.allowedTCPPorts = [
         1688 # KMS activation, LAN only
       ];

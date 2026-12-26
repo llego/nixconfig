@@ -16,14 +16,6 @@
         "timeout": {
           "startup": 120000
         }
-      },
-      "homelable": {
-        "type": "remote",
-        "url": "https://homelable-mcp.vpn.cri.su/mcp/",
-        "oauth": false,
-        "headers": {
-          "X-API-Key": "{env:HOMELABLE_MCP_API_KEY}"
-        }
       }
     }
   },

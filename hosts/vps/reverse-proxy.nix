@@ -3,12 +3,44 @@
   net = config.networkVars;
   traefikPort = 8080;
 in {
+  security.nix-secrets.secrets = {
+    traefik-redis-password = {
+      recipients = ["vps"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    desec-dns-token = {
+      recipients = ["vps"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    hetzner-dns-token-env-variable = {
+      recipients = ["vps"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    traefik-redis-env-vps = {
+      recipients = ["vps"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    captcha-protect-turnstile = {
+      recipients = ["vps"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+  };
+
   # Redis for traefik-kop (crisuflix publishes container routes here)
   services.redis.servers.traefik = {
     enable = true;
     bind = null;
     port = 6379;
-    requirePassFile = config.age.secrets.traefik-redis-password.path;
+    requirePassFile = config.security.nix-secrets.secrets.traefik-redis-password.path;
     settings = {
       protected-mode = "no";
     };
@@ -37,10 +69,10 @@ in {
     # Inject DNS provider API tokens for ACME DNS-01 challenges
     # Also disable lego CNAME following to prevent zone-detection errors with apex domains
     environmentFiles = [
-      config.age.secrets.desec-dns-token.path
-      config.age.secrets.hetzner-dns-token-env-variable.path
-      config.age.secrets.traefik-redis-env-vps.path
-      config.age.secrets.captcha-protect-turnstile.path
+      config.security.nix-secrets.secrets.desec-dns-token.path
+      config.security.nix-secrets.secrets.hetzner-dns-token-env-variable.path
+      config.security.nix-secrets.secrets.traefik-redis-env-vps.path
+      config.security.nix-secrets.secrets.captcha-protect-turnstile.path
     ];
 
     staticConfigOptions = {

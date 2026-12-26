@@ -7,7 +7,7 @@
   ...
 }: {
   imports = [
-    ./agenix.nix
+    ./nix-secrets.nix
     ./networking-variables.nix
   ];
 
@@ -64,7 +64,7 @@
   services.beszel.agent = {
     enable = true;
     openFirewall = true;
-    environmentFile = "/var/lib/beszel-agent/env";
+    environmentFile = config.security.nix-secrets.secrets.beszel-env.path;
     environment = {
       PORT = "45876";
       DISABLE_SSH = "true";
@@ -110,11 +110,13 @@
       extra-substituters = [
         "https://nix-community.cachix.org"
         "https://noctalia.cachix.org"
+        "https://nix-secrets.cachix.org"
         "https://llego.cachix.org"
       ];
       extra-trusted-public-keys = [
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+        "nix-secrets.cachix.org-1:NSwybk1LexO4kPH755itLM1t2NGegVq9YR22KlG8Vp0="
         "llego.cachix.org-1:WzO82OCKQr+mNapPewBwEeN5Ui5vPjduTIYfrD0YFwQ="
       ];
     };

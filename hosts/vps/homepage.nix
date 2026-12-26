@@ -105,6 +105,26 @@
   orderedGroups = builtins.filter (group: builtins.hasAttr group homepageGroups && homepageGroups.${group} != []) groupOrder;
   extraGroups = builtins.filter (group: !(builtins.elem group groupOrder) && homepageGroups.${group} != []) (builtins.attrNames homepageGroups);
 in {
+  security.nix-secrets.secrets = {
+    homepage-unifi-password = {
+      recipients = ["vps"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    homepage-gotify-key = {
+      recipients = ["vps"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    homepage-oidc-env = {
+      recipients = ["vps"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+  };
+
   services.homepage-dashboard = {
     enable = true;
     listenPort = 3000;
@@ -112,9 +132,9 @@ in {
 
     # The secret files contain HOMEPAGE_VAR_* environment variables used below.
     environmentFiles = [
-      config.age.secrets.homepage-unifi-password.path
-      config.age.secrets.homepage-gotify-key.path
-      config.age.secrets.homepage-oidc-env.path
+      config.security.nix-secrets.secrets.homepage-unifi-password.path
+      config.security.nix-secrets.secrets.homepage-gotify-key.path
+      config.security.nix-secrets.secrets.homepage-oidc-env.path
     ];
 
     docker.crisuflix = {

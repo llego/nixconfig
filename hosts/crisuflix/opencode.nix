@@ -8,6 +8,12 @@
 in {
   # Share the user's normal config, provider credentials, sessions, and projects.
   # --service also registers this foreground process for local CLI discovery/pairing.
+  security.nix-secrets.secrets.opencode-server-env = {
+    recipients = ["crisuflix"];
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   systemd.services.opencode = {
     description = "OpenCode V2 API and web server";
     wantedBy = ["multi-user.target"];
@@ -49,7 +55,6 @@ in {
 
       # System services do not inherit the interactive shell's MCP credentials.
       export HA_MCP_TOKEN="$(cat "$CREDENTIALS_DIRECTORY/ha-mcp-token")"
-      export HOMELABLE_MCP_API_KEY="$(cat "$CREDENTIALS_DIRECTORY/homelable-mcp-api-key")"
       exec ${pkgs.opencode}/bin/opencode serve --service \
         --hostname ${net.tailnetIPs.crisuflix} \
         --port ${toString net.crisuflix.opencode.port}
@@ -59,10 +64,9 @@ in {
       User = username;
       Group = "users";
       WorkingDirectory = "/home/${username}/nixconfig";
-      EnvironmentFile = config.age.secrets.opencode-server-env.path;
+      EnvironmentFile = config.security.nix-secrets.secrets.opencode-server-env.path;
       LoadCredential = [
-        "ha-mcp-token:${config.age.secrets.ha-mcp-token.path}"
-        "homelable-mcp-api-key:${config.age.secrets.homelable-mcp-api-key.path}"
+        "ha-mcp-token:${config.security.nix-secrets.secrets.ha-mcp-token.path}"
       ];
       Restart = "on-failure";
       RestartSec = "5s";

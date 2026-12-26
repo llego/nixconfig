@@ -9,37 +9,31 @@
   # Repository prefix
   repoPrefix = "crisuflix-";
 
-  # Common backup settings
-  commonSettings = {
-    # Retention policy: keep daily for 30 days, monthly for 12 months
-    pruneOpts = [
-      "--keep-daily 30"
-      "--keep-monthly 12"
-    ];
-
-    # Run backup and prune together
-    createWrapper = false;
-
-    # All backups run daily at 03:00
-    timerConfig = {
-      OnCalendar = "*-*-* 03:00:00";
-      Persistent = true;
-      RandomizedDelaySec = "5m";
+  hetznerCommonSettings =
+    config.resticHetzner.commonSettings
+    // {
+      createWrapper = false;
     };
-  };
-
-  # Hetzner-specific backup settings
-  hetznerCommonSettings = {
-    inherit (commonSettings) pruneOpts createWrapper;
-    timerConfig = {
-      OnCalendar = "*-*-* 04:00:00";
-      Persistent = true;
-      RandomizedDelaySec = "5m";
-    };
-    passwordFile = config.age.secrets.restic-hetzner-password.path;
-    environmentFile = "/var/lib/restic/hetzner-s3-credentials";
-  };
 in {
+  imports = [
+    ./../../modules/restic-hetzner.nix
+  ];
+
+  security.nix-secrets.secrets = {
+    restic-storj-password = {
+      recipients = ["crisuflix"];
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+
+    storj-s3-credentials = {
+      recipients = ["crisuflix"];
+      path = "/var/lib/restic/storj-s3-credentials";
+      trimTrailingNewline = false;
+      isSymlink = false;
+    };
+  };
+
   # Install restic
   environment.systemPackages = with pkgs; [restic];
 

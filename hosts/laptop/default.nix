@@ -29,8 +29,14 @@
     LIBVA_DRIVER_NAME = "iHD";
   };
 
+  security.nix-secrets.secrets.tailscale-preauth-laptop = {
+    recipients = ["laptop"];
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   services.tailscale = {
-    authKeyFile = config.age.secrets.tailscale-preauth-laptop.path;
+    authKeyFile = config.security.nix-secrets.secrets.tailscale-preauth-laptop.path;
     extraSetFlags = [
       "--ssh"
     ];

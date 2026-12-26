@@ -29,9 +29,9 @@ runs `opencode serve --service` in the foreground so local CLI discovery and
 pairing use the same systemd-managed process. Do not use `opencode service
 restart` to manage it; use `sudo systemctl restart opencode` instead.
 
-The encrypted `secrets/opencode-server-env.age` supplies the existing stable
-password through agenix, preserving already-paired clients. No password is
-stored in the Nix store. Rotate this secret and restart the systemd service to
+The encrypted `secrets/opencode-server-env.enc` supplies the existing stable
+password through nix-secrets, preserving already-paired clients. No plaintext
+password is stored in the Nix store. Rotate this secret and restart the systemd service to
 change the password; this signs existing clients out. MCP credentials are
 supplied through systemd credentials rather than relying on shell startup.
 

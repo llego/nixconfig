@@ -19,8 +19,14 @@ in {
 
   networking.modemmanager.enable = false;
 
+  security.nix-secrets.secrets.tailscale-preauth-rpi5 = {
+    recipients = ["rpi5"];
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   services.tailscale = {
-    authKeyFile = config.age.secrets.tailscale-preauth-rpi5.path;
+    authKeyFile = config.security.nix-secrets.secrets.tailscale-preauth-rpi5.path;
     extraSetFlags = [
       "--ssh"
     ];

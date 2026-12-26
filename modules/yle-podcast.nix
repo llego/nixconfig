@@ -46,6 +46,12 @@ in {
       NoNewPrivileges = true;
     };
   };
+  security.nix-secrets.secrets.yle-podcast-gotify-token = {
+    recipients = ["crisuflix"];
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   systemd.services.yle-podcast-notify = {
     description = "Notify Gotify of a Yle podcast sync failure";
     after = ["network-online.target"];
@@ -53,7 +59,7 @@ in {
     serviceConfig = {
       Type = "oneshot";
       DynamicUser = true;
-      LoadCredential = "gotify-token:${config.age.secrets.yle-podcast-gotify-token.path}";
+      LoadCredential = "gotify-token:${config.security.nix-secrets.secrets.yle-podcast-gotify-token.path}";
       NoNewPrivileges = true;
       PrivateTmp = true;
       ProtectSystem = "strict";

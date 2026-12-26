@@ -6,8 +6,14 @@
 }: {
   system.stateVersion = "24.05";
 
+  security.nix-secrets.secrets.tailscale-preauth-vps = {
+    recipients = ["vps"];
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   services.tailscale = {
-    authKeyFile = config.age.secrets.tailscale-preauth-vps.path;
+    authKeyFile = config.security.nix-secrets.secrets.tailscale-preauth-vps.path;
     extraSetFlags = [
       "--ssh"
     ];

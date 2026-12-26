@@ -1,25 +1,5 @@
 {
   "nodes": {
-    "agenix": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795823210,
-        "narHash": "sha256-yPlK2RCDORlzdflKxIudPZ1fspEGTvHxrdUl54R1mOk=",
-        "owner": "ryantm",
-        "repo": "agenix",
-        "rev": "60b6a60f2503f93d131b74c2f7f8600dc6ffbb28",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ryantm",
-        "repo": "agenix",
-        "type": "github"
-      }
-    },
     "album-downloader": {
       "inputs": {
         "bandsnatch": "bandsnatch",
@@ -217,6 +197,26 @@
         "owner": "nix-community",
         "ref": "master",
         "repo": "naersk",
+        "type": "github"
+      }
+    },
+    "nix-secrets": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797969474,
+        "narHash": "sha256-kYRS/WYy1womMe8i/w/CkCmxIq+8RnGkAzi4WAnzSTM=",
+        "owner": "unnamed-systems",
+        "repo": "nix-secrets",
+        "rev": "e8e02651dff7cf8579bdfcb6d1fccd7692b84948",
+        "type": "github"
+      },
+      "original": {
+        "owner": "unnamed-systems",
+        "repo": "nix-secrets",
         "type": "github"
       }
     },
@@ -429,13 +429,13 @@
     },
     "root": {
       "inputs": {
-        "agenix": "agenix",
         "album-downloader": "album-downloader",
         "christiansandberg-website": "christiansandberg-website",
         "disko": "disko",
         "hetzner_ddns": "hetzner_ddns",
         "hjem": "hjem",
         "hjem-impure": "hjem-impure",
+        "nix-secrets": "nix-secrets",
         "nixpkgs": "nixpkgs_4",
         "nixpkgs-stable": "nixpkgs-stable",
         "noctalia": "noctalia",

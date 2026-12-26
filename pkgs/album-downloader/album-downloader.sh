@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
 # Set variables
-# Cookie is managed by agenix and decrypted at /run/agenix/bandcamp-cookie
-COOKIE="/run/agenix/bandcamp-cookie"
+# Cookie is managed by nix-secrets and decrypted at /run/nix-secrets/secrets/bandcamp-cookie
+COOKIE="/run/nix-secrets/secrets/bandcamp-cookie"
 
 BANDCAMP_MUSIC_PATH="${XDG_MUSIC_DIR:-$HOME/Music}/bandcamp"
 CACHE="$BANDCAMP_MUSIC_PATH/bandcamp-collection-downloader.cache"

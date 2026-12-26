@@ -7,7 +7,7 @@ CRISUFLIX="llego@crisuflix.home"
 echo "==> Partitioning and formatting disk (you will be prompted for a LUKS passphrase)..."
 sudo disko --mode destroy,format,mount "$NIXCONFIG/hosts/laptop/disk-config.nix"
 
-echo "==> Restoring SSH host keys from crisuflix (preserves agenix decryption)..."
+echo "==> Restoring SSH host keys from crisuflix (preserves nix-secrets decryption)..."
 sudo mkdir -p /mnt/etc/ssh
 ssh "$CRISUFLIX" 'cd /etc/ssh && sudo tar -cf - ssh_host_*' \
   | sudo tar -C /mnt/etc/ssh -xf -

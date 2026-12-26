@@ -1,6 +1,12 @@
 {config, ...}: let
   port = 8079;
 in {
+  security.nix-secrets.secrets.gotify-admin-password = {
+    recipients = ["vps"];
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   services.gotify = {
     enable = true;
     environment = {
@@ -13,7 +19,7 @@ in {
       GOTIFY_UPLOADEDIMAGESDIR = "data/images";
       GOTIFY_PLUGINSDIR = "data/plugins";
     };
-    environmentFiles = [config.age.secrets.gotify-admin-password.path];
+    environmentFiles = [config.security.nix-secrets.secrets.gotify-admin-password.path];
   };
 
   services.traefik.dynamicConfigOptions.http = {

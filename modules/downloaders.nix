@@ -1,8 +1,17 @@
 {
   inputs,
   pkgs,
+  username,
   ...
 }: {
+  security.nix-secrets.secrets.bandcamp-cookie = {
+    recipients = ["crisuflix" "laptop"];
+    owner = username;
+    group = "users";
+    trimTrailingNewline = false;
+    isSymlink = false;
+  };
+
   environment.systemPackages = with pkgs; [
     # tidal-dl
     # svtplay-dl
