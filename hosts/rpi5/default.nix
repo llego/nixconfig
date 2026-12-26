@@ -21,7 +21,6 @@ in {
 
   security.nix-secrets.secrets.tailscale-preauth-rpi5 = {
     recipients = ["rpi5"];
-    isSymlink = false;
   };
 
   services.tailscale = {

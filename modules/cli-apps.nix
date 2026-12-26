@@ -14,14 +14,12 @@
       recipients = ["crisuflix" "laptop"];
       owner = username;
       group = "users";
-      isSymlink = false;
     };
 
     ha-mcp-token = {
       recipients = ["laptop" "crisuflix"];
       owner = username;
       group = "users";
-      isSymlink = false;
     };
   };
 

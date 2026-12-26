@@ -108,17 +108,14 @@ in {
   security.nix-secrets.secrets = {
     homepage-unifi-password = {
       recipients = ["vps"];
-      isSymlink = false;
     };
 
     homepage-gotify-key = {
       recipients = ["vps"];
-      isSymlink = false;
     };
 
     homepage-oidc-env = {
       recipients = ["vps"];
-      isSymlink = false;
     };
   };
 

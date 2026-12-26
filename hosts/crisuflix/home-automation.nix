@@ -10,14 +10,12 @@ in {
   security.nix-secrets.secrets = {
     esphome-dashboard-env = {
       recipients = ["crisuflix"];
-      isSymlink = false;
     };
 
     mosquitto-mqtt-user-password = {
       recipients = ["crisuflix"];
       owner = "mosquitto";
       group = "mosquitto";
-      isSymlink = false;
     };
   };
 

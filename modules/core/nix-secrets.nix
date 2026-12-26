@@ -36,7 +36,6 @@
       path = "/var/lib/beszel-agent/env";
       mode = "0640";
       group = "beszel-agent";
-      isSymlink = false;
     };
   };
 }

@@ -14,7 +14,6 @@
     recipients = ["laptop"];
     owner = username;
     group = "users";
-    isSymlink = false;
   };
 
   environment.systemPackages = with pkgs; [

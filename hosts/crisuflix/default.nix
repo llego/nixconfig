@@ -144,7 +144,6 @@ in {
   # Subnet router for home + IoT VLANs
   security.nix-secrets.secrets.tailscale-preauth-crisuflix = {
     recipients = ["crisuflix"];
-    isSymlink = false;
   };
 
   services.tailscale = {

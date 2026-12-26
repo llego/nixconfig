@@ -12,28 +12,24 @@ in {
       recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
-      isSymlink = false;
     };
 
     headscale-api-key = {
       recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
-      isSymlink = false;
     };
 
     headscale-oidc-client-secret = {
       recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
-      isSymlink = false;
     };
 
     pocket-id-headscale-client-secret = {
       recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
-      isSymlink = false;
     };
   };
 

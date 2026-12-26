@@ -21,13 +21,11 @@
     security.nix-secrets.secrets = {
       restic-hetzner-password = {
         recipients = ["crisuflix" "vps"];
-        isSymlink = false;
       };
 
       hetzner-s3-credentials = {
         recipients = ["crisuflix" "vps"];
         path = "/var/lib/restic/hetzner-s3-credentials";
-        isSymlink = false;
       };
     };
   };

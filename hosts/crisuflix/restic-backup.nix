@@ -22,13 +22,11 @@ in {
   security.nix-secrets.secrets = {
     restic-storj-password = {
       recipients = ["crisuflix"];
-      isSymlink = false;
     };
 
     storj-s3-credentials = {
       recipients = ["crisuflix"];
       path = "/var/lib/restic/storj-s3-credentials";
-      isSymlink = false;
     };
   };
 

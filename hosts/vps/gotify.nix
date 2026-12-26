@@ -3,7 +3,6 @@
 in {
   security.nix-secrets.secrets.gotify-admin-password = {
     recipients = ["vps"];
-    isSymlink = false;
   };
 
   services.gotify = {
