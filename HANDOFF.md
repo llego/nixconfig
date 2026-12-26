@@ -1,13 +1,13 @@
 # HANDOFF
 
-Last updated: 2026-12-26 20:27 UTC
+Last updated: 2026-12-26 20:56 UTC
 
 ## Current State
 
-### Agenix to nix-secrets Migration and Homelable Removal (Crisuflix Deployed; VPS Deployment In Progress)
+### Agenix to nix-secrets Migration and Homelable Removal (Crisuflix and VPS Deployed; Trimming Bug Pending)
 
-The full cutover and module-native refactor are staged. All 33 remaining
-secrets use armored `.enc` ciphertext in `nixconfig/secrets`; the agenix input, module,
+Code changes are committed through `366f804`; this handoff update is staged.
+All 33 remaining secrets use armored `.enc` ciphertext in `nixconfig/secrets`; the agenix input, module,
 `secrets.nix`, central registry, and custom `hosts` field are removed.
 Declarations now live beside consumers in host/service modules or in focused
 shared modules. `modules/core/nix-secrets.nix` defines recipient aliases,
@@ -19,17 +19,15 @@ downloader packages on crisuflix.
 `modules/restic-hetzner.nix` owns the shared restic secret declarations and
 common backup settings, imported only by `restic-backup.nix` and `pocketid.nix`.
 
-Crisuflix was switched from a separate SSH shell. Active generation is
-`jfvbpvr…`; previous generation `9jff8ax…` remains available for rollback.
-Dry activation and the switch successfully decrypted all 14 secrets with the
-host key.
+Crisuflix was deployed from a separate SSH shell. Active generation `ffc12l1…`
+matches the current tree through `366f804`; previous generation `jfvbpvr…` and
+original generation `9jff8ax…` remain available for rollback. The active
+manifest contains 14 secrets with trimming enabled and symlinks disabled.
 
-VPS deployment is approved. Commit `148d4ca` was created and dry activation
-passed for all 19 secrets. The first switch hit a Headscale startup race while
-Pocket ID was restarting and returned status 4; Headscale then recovered on its
-automatic restart. All 19 deployed secrets and the critical services/routes have
-since verified successfully. A follow-up commit adds an OIDC readiness gate and
-startup ordering before repeating the switch.
+VPS is deployed on generation `9ppkawvs…` from commits `148d4ca`, `b59763e`,
+`0c7785b`, and `366f804`. The latest switch completed without service restarts.
+Previous generation `0fhsl0h…` and original generation `kyx58x7…` remain
+available for rollback.
 
 Homelable was removed from the repository: its OpenCode MCP entry, API-key
 declaration and ciphertext, shell and systemd credential wiring, and
@@ -37,9 +35,11 @@ declaration and ciphertext, shell and systemd credential wiring, and
 `/mnt/illby/docker` were intentionally left untouched; no matching containers
 or networks are present.
 
-Existing `trimTrailingNewline = false` and `isSymlink = false` settings remain
-for compatibility. Moving to upstream defaults requires a separate runtime
-audit. Ciphertext storage remains in this repository as requested.
+All `trimTrailingNewline` overrides are removed and defaults are true. The
+locked `nix-secrets` 0.13.1 `decrypt_stream` bug currently preserves trailing
+newlines, so the latest VPS deployment is byte-identical rather than trimmed.
+All 33 `isSymlink = false` overrides remain for a separate migration. Ciphertext
+storage remains in this repository as requested.
 
 Validation passed:
 
@@ -57,32 +57,40 @@ Validation passed:
   initialization retains only `HA_MCP_TOKEN`, and firewall interfaces are limited
   to `br0` and `tailscale0`.
 - All 14 deployed secrets are regular files with the expected owner, group, mode,
-  and byte-for-byte decrypted content. OpenCode returns HTTP 200, Git signing uses
+  and byte-for-byte ciphertext content. OpenCode returns HTTP 200, Git signing uses
   the new path, all six restic timers exist, Tailscale is `100.64.10.1`, and UPS
   status is `OL`.
-- No units are failed, all 54 container names are unchanged with none unhealthy or
-  starting, and IPv4/IPv6 firewall rules contain no Homelable entries. The previous
-  generation is available for rollback.
+- No units are failed, 54 containers are running with none unhealthy or starting,
+  and IPv4/IPv6 firewall rules contain no Homelable entries. Previous generation
+  `jfvbpvr…` is available for rollback.
 - Legacy `/run/agenix` and its `/run/agenix.d` tmpfs mount were removed after
   verification; the active `nix-secrets` runtime is independent and remains healthy.
+- All 19 VPS secrets are regular files with the expected owner, group, mode, and
+  byte-for-byte decrypted content. Critical services are active, routes return the
+  expected responses, the Pocket ID restic timer exists, Tailscale is `100.64.0.4`,
+  and no units are failed. Headscale and Headplane start cleanly after the fix.
+- Commit `366f804` removed the remaining 27 newline overrides and deployed only
+  VPS. All 19 deployed secrets retain their original bytes and metadata; routes
+  and services are healthy, and previous generation `0fhsl0h…` remains available.
+- The VPS legacy `/run/agenix` symlink and `/run/agenix.d` tmpfs mount were removed
+  after approval; the independent `nix-secrets` runtime and all services remain healthy.
 - Full evaluated `services.restic.backups` configurations are byte-for-byte
   unchanged after consolidating common settings in `modules/restic-hetzner.nix`.
-- All modified Nix files parse, all 33 ciphertext headers are valid, and the
-  final `crisuflix` and `vps` toplevel builds pass. No other host was built.
+- All modified Nix files parse and all 33 ciphertext headers are valid. Latest
+  crisuflix and VPS generations are active and verified; laptop and rpi5 were not
+  built or deployed for the fleet-wide edit.
 
 #### Top 3 Next Actions
 
-- Commit the Headscale readiness fix and repeat the VPS switch. Confirm a clean
-  start, all 19 secrets, critical services, public/tailnet routes, and restic timer.
-- After VPS verification, decide whether to remove its legacy `/run/agenix`
-  runtime plaintext and record the deployment and commit status here.
-- With separate approval, build and test `laptop` and `rpi5` before deploying
-  them. Review the apparently unused `headscale-oidc-client-secret`,
-  `restic-storj-password`, and `storj-s3-credentials` declarations.
+- Review and commit the final deployment record in this handoff.
+- Track the upstream `decrypt_stream` trimming fix before expecting actual newline
+  removal; the current default change is configuration-only and preserves bytes.
+- Plan the separate symlink-default migration, then build and test `laptop` and
+  `rpi5`. Review the apparently unused `headscale-oidc-client-secret`,
+  `restic-storj-password`, and `storj-s3-credentials` declarations separately.
 
-Blockers: The first VPS switch returned status 4 due to the Headscale/Pocket ID
-startup race; the readiness fix awaits its final switch. `laptop` and `rpi5`
-remain unbuilt. The external Homelable Docker stack and data remain intentionally
+Blockers: Actual newline trimming is blocked by the locked upstream bug, and
+`laptop`/`rpi5` remain unbuilt and undeployed for the fleet-wide edit. The external Homelable Docker stack and data remain intentionally
 untouched. No plaintext secrets were added to tracked files; only encrypted
 `.enc` ciphertext was added.
 

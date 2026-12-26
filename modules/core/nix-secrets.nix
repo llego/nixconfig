@@ -10,6 +10,7 @@
   security.nix-secrets = {
     enable = true;
     storage = reporoot + "/secrets";
+    storagePath = "/home/llego/nixconfig/secrets";
 
     recipientAliases = {
       # SSH host public keys
