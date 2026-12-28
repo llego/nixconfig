@@ -13,6 +13,7 @@
       "nixos": {
         "type": "local",
         "command": ["nix", "run", "github:utensils/mcp-nixos", "--"],
+        "protocol": "2026-07-28",
         "timeout": {
           "startup": 120000
         }
