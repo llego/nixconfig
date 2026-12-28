@@ -1,5 +1,4 @@
 {
-  config,
   inputs,
   username,
   reporoot,
@@ -13,13 +12,9 @@
     enable = true;
     storage = reporoot + "/secrets";
     storagePath = "/home/${username}/nixconfig/secrets";
+    # Host activation first, then the user key for CLI and fallback.
     identityPaths = [
-      "/var/lib/nix-secrets/identities.txt"
-    ] ++ (map (key: key.path) (
-      builtins.filter
-        (key: builtins.elem key.type [ "ed25519" "rsa" ])
-        config.services.openssh.hostKeys
-    )) ++ [
+      "/etc/ssh/ssh_host_ed25519_key"
       "/home/${username}/.ssh/id_ed25519"
     ];
 

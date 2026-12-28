@@ -139,7 +139,7 @@ Declarations live beside their consumers in host and service modules. Shared dec
 
 Encrypted files are named `secrets/<name>.enc`. Decrypted files default to `/run/nix-secrets/secrets/`; custom paths are set in the declarations. Only encrypted files are copied to the Nix store.
 
-Use the flake configuration for a host that declares the secret. `storagePath` and `identityPaths` default the CLI to `/home/llego/nixconfig/secrets` and `/home/llego/.ssh/id_ed25519`; pass `--storage` or `--identity` to override them. Host activation retains the default SSH host identities as well as the user identity.
+Use the flake configuration for a host that declares the secret. `storagePath` and `identityPaths` default the CLI to `/home/llego/nixconfig/secrets` and `/home/llego/.ssh/id_ed25519`; pass `--storage` or `--identity` to override them. Host activation prefers `/etc/ssh/ssh_host_ed25519_key` and falls back to the user identity.
 
 ```bash
 nix-secrets --flake .#crisuflix edit opencode-server-env
