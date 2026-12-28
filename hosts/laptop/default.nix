@@ -30,7 +30,6 @@
   };
 
   security.nix-secrets.secrets.tailscale-preauth-laptop = {
-    recipients = ["laptop"];
   };
 
   services.tailscale = {

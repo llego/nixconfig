@@ -5,7 +5,6 @@
   ...
 }: {
   security.nix-secrets.secrets.bandcamp-cookie = {
-    recipients = ["crisuflix" "laptop"];
     owner = username;
     group = "users";
   };

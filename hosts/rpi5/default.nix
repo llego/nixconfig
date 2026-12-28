@@ -20,7 +20,6 @@ in {
   networking.modemmanager.enable = false;
 
   security.nix-secrets.secrets.tailscale-preauth-rpi5 = {
-    recipients = ["rpi5"];
   };
 
   services.tailscale = {

@@ -12,7 +12,6 @@ in {
   ];
 
   security.nix-secrets.secrets."pocket-id-encryption-key" = {
-    recipients = ["vps"];
     owner = config.services.pocket-id.user;
     group = config.services.pocket-id.group;
   };

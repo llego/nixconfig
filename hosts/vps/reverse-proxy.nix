@@ -5,23 +5,18 @@
 in {
   security.nix-secrets.secrets = {
     traefik-redis-password = {
-      recipients = ["vps"];
     };
 
     desec-dns-token = {
-      recipients = ["vps"];
     };
 
     hetzner-dns-token-env-variable = {
-      recipients = ["vps"];
     };
 
     traefik-redis-env-vps = {
-      recipients = ["vps"];
     };
 
     captcha-protect-turnstile = {
-      recipients = ["vps"];
     };
   };
 

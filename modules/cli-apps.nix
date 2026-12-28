@@ -11,13 +11,11 @@
 
   security.nix-secrets.secrets = {
     git-signing-key = {
-      recipients = ["crisuflix" "laptop"];
       owner = username;
       group = "users";
     };
 
     ha-mcp-token = {
-      recipients = ["laptop" "crisuflix"];
       owner = username;
       group = "users";
     };

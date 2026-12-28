@@ -62,7 +62,6 @@
 
   # Beszel monitoring agent
   security.nix-secrets.secrets.beszel-env = {
-    recipients = ["allHosts"];
     path = "/var/lib/beszel-agent/env";
     mode = "0640";
     group = "beszel-agent";

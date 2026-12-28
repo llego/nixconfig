@@ -9,7 +9,6 @@ in {
   # Share the user's normal config, provider credentials, sessions, and projects.
   # --service also registers this foreground process for local CLI discovery/pairing.
   security.nix-secrets.secrets.opencode-server-env = {
-    recipients = ["crisuflix"];
   };
 
   systemd.services.opencode = {

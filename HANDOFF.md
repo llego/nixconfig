@@ -1,13 +1,13 @@
 # HANDOFF
 
-Last updated: 2026-12-28 10:51 UTC
+Last updated: 2026-12-28 11:22 UTC
 
 ## Current State
 
 ### Nix-secrets Migration
 
-Code changes are committed through `5faae04`; the identityPaths simplification is
-unstaged, and this handoff update is staged.
+Code changes are committed through `9c56f79`; the recipient refactor, rekeyed
+ciphertexts, and this handoff update are staged.
 Thirty secrets use module-native declarations and encrypted `.enc` files in
 `secrets/`. Crisuflix `xyxiz1a…` has 12 and VPS `85vk82dc…` has 18; laptop has 6
 and rpi5 has 2. Crisuflix and VPS are verified with default symlinks, and
@@ -16,6 +16,12 @@ two-entry identityPaths, with all 18 links, content, services, routes, and
 read-only restic access verified. Laptop boot generation
 `waqv5zby…` (138) is installed as the default, but running generation
 `6aq48dik…` (137) and uptime are unchanged pending reboot.
+
+The recipient refactor is staged: `defaultRecipients = [ "user" "allHosts" ]`,
+no per-secret lists, and all 30 ciphertexts rekeyed with unchanged plaintext.
+Every host and the user key can now decrypt every secret, enlarging the blast
+radius of any compromise. Crisuflix host-key checks passed; other hosts await
+deployment verification.
 
 All newline and symlink overrides are removed. The locked `nix-secrets` 0.13.1
 `decrypt_stream` bug preserves trailing newlines. [Issue #66][issue-66] now has
@@ -27,7 +33,7 @@ still needs validation against the 27 LF-ending secrets before upgrading.
 
 #### Top 3 Next Actions
 
-- Review and commit this condensed deployment record.
+- Review and commit the recipient refactor and condensed deployment record.
 - Validate the maintainer’s `dddeff5` fix against the 27 LF-ending secrets
   before upgrading `nix-secrets`.
 - Reboot laptop into generation 138 (`waqv5zby…`) and verify its six symlinked
@@ -35,7 +41,8 @@ still needs validation against the 27 LF-ending secrets before upgrading.
   tests, and review any remaining unused consumers.
 
 Blockers: Actual newline trimming awaits validation of the maintainer’s `dddeff5`
-fix. Laptop awaits reboot into `waqv5zby…`; rpi5 awaits build and deployment. Unused-secret declarations, ciphertext, and
+fix. Other-host recipient verification awaits deployment. Laptop awaits reboot
+into `waqv5zby…`; rpi5 awaits build and deployment. Unused-secret declarations, ciphertext, and
 runtime-link cleanup are complete. No plaintext secrets were added to tracked
 files; only encrypted `.enc` ciphertext was added.
 

@@ -9,11 +9,9 @@
 in {
   security.nix-secrets.secrets = {
     esphome-dashboard-env = {
-      recipients = ["crisuflix"];
     };
 
     mosquitto-mqtt-user-password = {
-      recipients = ["crisuflix"];
       owner = "mosquitto";
       group = "mosquitto";
     };

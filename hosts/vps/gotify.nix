@@ -2,7 +2,6 @@
   port = 8079;
 in {
   security.nix-secrets.secrets.gotify-admin-password = {
-    recipients = ["vps"];
   };
 
   services.gotify = {

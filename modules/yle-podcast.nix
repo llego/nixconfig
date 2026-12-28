@@ -47,7 +47,6 @@ in {
     };
   };
   security.nix-secrets.secrets.yle-podcast-gotify-token = {
-    recipients = ["crisuflix"];
   };
 
   systemd.services.yle-podcast-notify = {

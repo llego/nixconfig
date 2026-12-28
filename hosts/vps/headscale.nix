@@ -9,19 +9,16 @@
 in {
   security.nix-secrets.secrets = {
     headplane-cookie-secret = {
-      recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
     };
 
     headscale-api-key = {
-      recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
     };
 
     pocket-id-headscale-client-secret = {
-      recipients = ["vps"];
       owner = "headscale";
       group = "headscale";
     };

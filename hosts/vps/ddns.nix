@@ -35,7 +35,6 @@ in {
   };
 
   security.nix-secrets.secrets.hetzner-dns-token = {
-    recipients = ["vps"];
     mode = "0440";
     group = "hetzner-ddns";
   };

@@ -11,7 +11,6 @@
   ];
 
   security.nix-secrets.secrets.gotify-desktop-token = {
-    recipients = ["laptop"];
     owner = username;
     group = "users";
   };

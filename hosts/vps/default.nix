@@ -7,7 +7,6 @@
   system.stateVersion = "24.05";
 
   security.nix-secrets.secrets.tailscale-preauth-vps = {
-    recipients = ["vps"];
   };
 
   services.tailscale = {

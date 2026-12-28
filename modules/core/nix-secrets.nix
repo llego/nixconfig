@@ -31,7 +31,7 @@
       allHosts = ["laptop" "crisuflix" "vps" "rpi5"];
     };
 
-    defaultRecipients = ["user"];
+    defaultRecipients = [ "user" "allHosts" ];
     defaultOwner = "root";
     defaultGroup = "root";
     defaultMode = "0400";

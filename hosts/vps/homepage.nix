@@ -107,15 +107,12 @@
 in {
   security.nix-secrets.secrets = {
     homepage-unifi-password = {
-      recipients = ["vps"];
     };
 
     homepage-gotify-key = {
-      recipients = ["vps"];
     };
 
     homepage-oidc-env = {
-      recipients = ["vps"];
     };
   };
 

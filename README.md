@@ -119,34 +119,26 @@ flowchart TB
 
 ## Layout
 
-| Path         | Purpose                            |
-| ------------ | ---------------------------------- |
-| `hosts/`     | Per-machine NixOS configs          |
-| `modules/`   | Reusable NixOS modules             |
-| `dots/`      | Userspace dotfiles                 |
-| `pkgs/`      | Custom packages                    |
-| `secrets/`   | Encrypted nix-secrets ciphertext   |
-| `docs/`      | Long-form notes                    |
-| `HANDOFF.md` | Current state, next actions        |
+| Path         | Purpose                          |
+| ------------ | -------------------------------- |
+| `hosts/`     | Per-machine NixOS configs        |
+| `modules/`   | Reusable NixOS modules           |
+| `dots/`      | Userspace dotfiles               |
+| `pkgs/`      | Custom packages                  |
+| `secrets/`   | Encrypted nix-secrets ciphertext |
+| `docs/`      | Long-form notes                  |
+| `HANDOFF.md` | Current state, next actions      |
 
 `modules/core/networking-variables.nix` contains only shared host identities and cross-host service contracts. `networkVars.hosts` holds stable hostnames, `networkVars.tailnetIPs` holds IP literals, and host-local service ports stay beside their service configs so each host evaluates independently.
 
 ## Secrets
 
-Secrets use [nix-secrets](https://github.com/unnamed-systems/nix-secrets) and are encrypted to SSH host keys plus your user key. `modules/core/nix-secrets.nix` defines recipient aliases, adds the user as a default recipient, and sets common ownership and permission defaults.
-
-Declarations live beside their consumers in host and service modules. Shared declarations and configuration live in focused modules such as `modules/restic-hetzner.nix` and are imported only by the consumers that use them. Each declaration names its host recipients explicitly; there is no central host registry.
-
-Encrypted files are named `secrets/<name>.enc`. Decrypted files default to `/run/nix-secrets/secrets/`; custom paths are set in the declarations. Only encrypted files are copied to the Nix store.
-
-Use the flake configuration for a host that declares the secret. `storagePath` and `identityPaths` default the CLI to `/home/llego/nixconfig/secrets` and `/home/llego/.ssh/id_ed25519`; pass `--storage` or `--identity` to override them. Host activation prefers `/etc/ssh/ssh_host_ed25519_key` and falls back to the user identity.
+Secrets use [nix-secrets](https://github.com/unnamed-systems/nix-secrets) and are encrypted to SSH host keys plus the user key.
 
 ```bash
 nix-secrets --flake .#crisuflix edit opencode-server-env
 nix-secrets --flake .#crisuflix rekey opencode-server-env
 ```
-
-After changing recipients, rekey each affected secret through a host configuration that declares it. Shared declarations must use the same recipient set in every importing host.
 
 ## Nixpkgs Policy
 
