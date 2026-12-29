@@ -38,3 +38,4 @@ Crisuflix is the Docker host:
 ## Home Assistant
 
 - MCP server at `https://ha-mcp.vpn.cri.su/mcp` (requires `HA_MCP_TOKEN` env var)
+- Frigate notification architecture is documented in `docs/frigate-notification-flow.md` in `~/nixconfig`. Read it before changing the related automations, scripts, or helper variables.

@@ -1,6 +1,129 @@
 # HANDOFF
 
-Last updated: 2026-12-28 11:22 UTC
+Last updated: 2026-12-29 15:54 UTC
+
+## Home Assistant Frigate Notification Reorganization
+
+### Current State
+
+- Completed the single cutover to two event-normalization automations
+  (`Frigate – Händelser – Dörrklockan/Terrassen`), three channel functions
+  (`Frigate – TV – Aviseringar`, `Frigate – Nest – Aviseringar`, and
+  `Frigate – Telefon – Dörrklocka`), and
+  `Frigate – Kiosk – Livekamera`. All six are on with logical entity IDs,
+  descriptions, and categories; `Google Nest` was added as a category.
+- TV delivery now requires `media_player.is_on`; Nest fallback requires
+  `media_player.is_off`. Unknown/unavailable TV state therefore suppresses
+  both. Phone delivery remains independent.
+- The four replaced notification automations and the obsolete shared
+  Terrassen cooldown helper were removed on 29 December after reference
+  checks. Ten config/registry backups were verified readable before deletion
+  and remain readable afterward. The Terrassen GIF blueprint had been
+  manually turned off on 20 December; it was enabled after an isolated test
+  on 29 December and remains on; its cooldown history was preserved through
+  the later GenAI-only change. Existing utility entity IDs were retained to
+  avoid consumer breakage; aliases, descriptions, and categories were updated,
+  with logic changes documented below.
+- Nest retains its independent Terrassen AI cooldown and event-ID helpers;
+  the existing 30-minute duration is preserved. The former phone AI helpers
+  are retained but unused after the GenAI-only migration. The doorbell
+  timestamp helper has one writer and was restored to
+  `2026-12-29 09:57:48` after tests.
+- Verification passed: 49 template renders, positive/negative custom-event
+  trigger tests, normalizer action tests including fresh/expired doorbell
+  gates, and blocked-path traces on the enabled routers. No delivery actions
+  occurred during blocked-path tests, and no new Frigate errors were found.
+- Legacy removal was verified: all four automations and the shared helper
+  return not-found, no HA file references remain, all replacements are on
+  with valid configs, and the separate object-detection helper is preserved.
+- A live Terrassen AI test at 15:09:31 local produced exactly one Nest
+  `tts.cloud_say` and one Pixel 10 notification; TV stopped at its TV-on
+  condition. Test helper/cooldown state was restored at 15:10:18. The user
+  subsequently confirmed hearing Nest and receiving the Pixel 10 notification.
+- At 15:21:18, a TV-on Terrassen AI test invoked `tv_assist.notify` on
+  `box_r_4k_plus` with a working snapshot, live stream, and spoken test
+  message. Nest and phone were blocked, the phone guard was restored, and the
+  user confirmed the TV card/TTS and Nest silence.
+- At 15:17:18, an isolated temporary automation running the GIF blueprint's
+  initial logic sent `TEST GIF: Person detected - Terrassen` to Pixel 10 with
+  a verified HTTP 200 `event_preview.gif`. The temporary automation was
+  deleted, and the real blueprint was enabled with its config hash and
+  `last_triggered` unchanged. The user confirmed receiving the GIF; a real
+  `frigate/reviews` delivery still needs verification.
+- The Nest router was changed from `single` to `queued` with `max: 3` after a
+  real `failed_single` drop; triggers, conditions, and actions are unchanged
+  (config hash `11f71ee7e98f6f25`). At 16:29:21, two overlapping test events
+  produced TEST 1 followed by TEST 2: the second script started at
+  16:29:35.690, immediately after the first finished at 16:29:35.684. Both
+  finished without `failed_single`; TV stayed blocked, and the phone router
+  and all helper states were restored. The user subsequently confirmed
+  receiving both tests in order.
+- Terrassen phone delivery is now GenAI-GIF-only. The blueprint uses
+  `master_condition` for `genai-event` and `final_update: false` (hash
+  `6eebbbf18f6886e6`); an ordinary test was blocked while a GenAI test sent
+  `TEST GenAI GIF` with a verified HTTP 200 event GIF at 16:36:23. The user
+  confirmed receiving it. The doorbell phone automation is now
+  `Frigate – Telefon – Dörrklocka` (`automation.frigate_phone_doorbell`,
+  hash `0a431526d7162fe3`): Pixel 10 is unconditional, while Pixel 7 is
+  inside the existing both-away `if` and reads `Någon ringer på dörren.`.
+  Snapshot URLs remain absolute HTTPS and returned HTTP 200 `image/jpeg`.
+  Because the HTTPS dashboard link opened a browser, both phones now use
+  `homeassistant://navigate/lovelace-wallmount/default_view#frigate-dorrklockan`;
+  the stable Home view and doorbell card anchor were verified. At 16:46:26,
+  a test invoked Pixel 10 with the app deep link and no Pixel 7; tap
+  confirmation is pending. The automation also accepts `dorrklockan_ai` and
+  uses a shared message variable plus tag/group `dorrklockan` and
+  `alert_once`, so GenAI text replaces the press notification. Its mode is
+  `queued`, `max: 3`, after the first overlapping update was dropped by
+  `single`. At 16:49:29 and 16:49:30, press and GenAI actions shared the same
+  tag/group; no Pixel 7 action occurred and no new `failed_single` was logged.
+  Confirmation that the visible notification was replaced rather than
+  duplicated is pending. TV, Nest, and kiosk were restored. Temporary test
+  automation was deleted, the real blueprint remains on with unchanged
+  cooldown history, and the unused phone AI helpers were retained for
+  rollback. A real `frigate/reviews` delivery remains to be verified.
+- Doorbell notifications now have three stages: immediate camera-proxy image,
+  a `snapshot_ready` update two seconds after the press, and the GenAI update.
+  The event normalizer (hash `4162c934a9b35483`) captures
+  `/config/www/dorrklockan_latest.jpg` and publishes a cache-busted `/local/`
+  URL; the phone automation (hash above) reuses that URL for snapshot and
+  GenAI updates. Only the phone listens for `snapshot_ready`, so TV, Nest, and
+  kiosk get no duplicate press. The full test took 2047 ms: immediate action at
+  17:10:26.125, snapshot action at 17:10:28.140, and GenAI action at
+  17:10:28.344, all with the same tag/group and snapshot URL. The file mtime
+  was 17:10:28.138. The button timestamp was restored to 16:55:41, routers
+  are on, and the snapshot helper points to the latest capture. Physical
+  confirmation of the two-second image and replacement behavior is pending.
+- Rollback archives: `/tmp/opencode/frigate-cutover-backup.tar`,
+  `/tmp/opencode/frigate-legacy-removal-backup.tar`,
+  `/tmp/opencode/frigate-genai-only-backup.tar`,
+  `/tmp/opencode/frigate-phone-simplify-backup.tar`,
+  `/tmp/opencode/frigate-doorbell-presence-backup.tar`,
+  `/tmp/opencode/frigate-doorbell-media-backup.tar`,
+  `/tmp/opencode/frigate-doorbell-app-link-backup.tar`,
+  `/tmp/opencode/frigate-doorbell-genai-update-backup.tar`, and
+  `/tmp/opencode/frigate-doorbell-snapshot2s-backup.tar` (outside the git
+  repository), plus verified per-entity config/registry backups.
+- Flow documentation: `docs/frigate-notification-flow.md` in `~/nixconfig`.
+  It covers the automations, scripts, notification stages, and helper variables
+  without credentials.
+
+#### Top 3 Next Actions
+
+- Check the next real `frigate/reviews` delivery for one GenAI GIF with no
+  ordinary GIF or separate AI text; the isolated TEST GenAI GIF was confirmed
+  received by the user.
+- On the next real press, confirm the two-second snapshot and that GenAI text
+  replaces the same notification without a duplicate; check Pixel 7’s
+  corrected text on its next away notification and review all channels.
+- After real review verification, review retention of rollback archives and
+  the unused phone AI helpers.
+
+Blockers: A real `frigate/reviews` delivery, tapping the app deep link,
+physical confirmation of the two-second snapshot and GenAI replacement, and
+Pixel 7’s corrected text on an away notification remain unverified. The TV
+entity still reports `assumed_state: true`. No plaintext secrets were added to
+tracked files; this handoff contains no credentials.
 
 ## Current State
 
@@ -28,9 +151,6 @@ All newline and symlink overrides are removed. The locked `nix-secrets` 0.13.1
 a maintainer fix, [`dddeff5`][fix-66], which removes the unconditional copy. It
 still needs validation against the 27 LF-ending secrets before upgrading.
 
-[issue-66]: https://github.com/unnamed-systems/nix-secrets/issues/66
-[fix-66]: https://github.com/unnamed-systems/nix-secrets/commit/dddeff54f106ba6f5be2ae23f2064e397e2a66f4
-
 #### Top 3 Next Actions
 
 - Review and commit the recipient refactor and condensed deployment record.
@@ -45,73 +165,6 @@ fix. Other-host recipient verification awaits deployment. Laptop awaits reboot
 into `waqv5zby…`; rpi5 awaits build and deployment. Unused-secret declarations, ciphertext, and
 runtime-link cleanup are complete. No plaintext secrets were added to tracked
 files; only encrypted `.enc` ciphertext was added.
-
-### Networking Port Refactor
-
-Committed the Hermes removal as `8bb179c` (`Remove Hermes configuration`).
-The disabled agent module, Signal/Oura services, Crisuflix group membership,
-and Signal port option were removed. Existing runtime data on crisuflix was
-not deleted.
-
-The networking refactor moves the 17 remaining host-local port
-options into their respective host or module configs. It retains only four
-cross-host service ports in `networking-variables.nix`: ESPHome, OpenCode, Yle
-Podcast, and Home Assistant. Same-host consumers use canonical NixOS service
-options where available. Hostnames and IP literals are separated into `hosts`
-and `tailnetIPs`, and the rpi5 kiosk uses both shared values for its Home
-Assistant URL. All four host toplevels evaluated independently during the
-refactor; VPS and laptop dry-runs passed, and value checks confirmed the ports.
-
-Deployed VPS generation `kyx58x7…` with `nixos-rebuild switch`. Verified the
-active generation, service units (Gotify via `gotify-server.service`), expected
-listeners, Redis firewall rule and connectivity, generated Traefik backend URLs,
-local HTTP backends, and public/tailnet routes. No units are failed.
-
-Rebuilt crisuflix for the port refactor; the generation initially remained
-`iwyax45…`, with no Docker restart. After confirming that Home Assistant and
-`upsmon` consume NUT only over loopback, removed the global TCP/3493 firewall
-opening and deployed generation `9jff8ax…`; only `firewall.service` reloaded.
-Verified `upsc` returns `OL`, Home Assistant's NUT entities are live (`Online`,
-battery `100`, load `17`), the `upsmon` connection remains established, and no
-IPv4/IPv6 global NUT rule remains. All 57 containers are running with none
-unhealthy or starting, and no units are failed. The ZFS soak continues. Rpi5
-and laptop have not been deployed with this refactor. No secrets were added to
-tracked files.
-
-#### Top 3 Next Actions
-
-- After approval, deploy and verify rpi5 and laptop when convenient.
-- Decide whether to remove any existing Hermes runtime state, user, and group
-  from crisuflix; the repository commit did not delete live data.
-
-### Crisuflix Root Space Cleanup
-
-The ZFS migration and configuration activation completed in the
-`crisuflix-docker-engine-zfs` worktree. The checksum dry-run reported no
-differences. `illby/transient/docker-engine` is mounted at `/var/lib/docker`
-with lz4, 128K records, atime off, xattr=sa, POSIX ACLs, case-sensitive names,
-and dedup off. It has no snapshots.
-
-Generation 255 initially failed cold boot because `var-lib-docker.mount` used
-`mount(8)` on a non-legacy ZFS dataset. The configuration was corrected with
-`options = [ "zfsutil" "X-mount.mkdir" ]`. Generation 256 (`iwyax45…`) and
-Generation 257 (`9jff8ax…`) subsequently passed activation and cold reboots.
-Their logs show `Mounted /var/lib/docker`.
-
-All 57 saved containers are running, no systemd units are failed, and every
-direct Docker socket inode matches the host. OpenCloud, the podcast feed, and
-Jellyfin return 200, 200, and 302. `immich_db_dumper` initially raced PostgreSQL
-and returned 503. Its Compose service now uses
-`depends_on.database.condition: service_healthy`; Compose waited for PostgreSQL
-to become healthy before starting the dumper. PostgreSQL was also recreated due
-to its configuration hash, but the existing data directory was reused and the
-new backup succeeded. The dumper is now healthy.
-
-The original 57G ext4 rollback copy at `/var/lib/docker.pre-zfs` was deleted
-early with user approval at 2026-12-22 18:40 UTC after seven hours of stable
-operation. Root is now about 68G used and 149G available (32%). The active ZFS
-dataset uses 42G with a 1.43x compression ratio. No Docker-data rollback copy
-remains.
 
 ### Private Yle Podcast
 
@@ -161,3 +214,6 @@ audio after deletion. No secrets were added to tracked files.
 - Verify recovery after reboot and check storage usage/snapshot retention.
 
 Blockers: Actual OnFailure delivery and validation of a newly downloaded episode remain unverified end-to-end.
+
+[fix-66]: https://github.com/unnamed-systems/nix-secrets/commit/dddeff54f106ba6f5be2ae23f2064e397e2a66f4
+[issue-66]: https://github.com/unnamed-systems/nix-secrets/issues/66
