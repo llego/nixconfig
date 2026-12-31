@@ -1,6 +1,16 @@
 # HANDOFF
 
-Last updated: 2026-12-29 15:54 UTC
+Last updated: 2026-12-31 11:47 UTC
+
+## Pixel 10 tailnet HTTPS
+
+Deployed the VPS HTTPS SYN-ACK MSS cap (1100) for Pixel 10 only. The
+phone confirmed NZBGet and Headplane `/admin/` with the test rule after
+repeated loss of the first 1228 bytes. Verified the permanent rule is
+active and removed the temporary rule. No blockers or tracked secrets added.
+
+Next: check a fresh browser session on mobile data, compare Wi-Fi if it
+recurs, and revisit the cap if the tunnel path or Pixel address changes.
 
 ## Home Assistant Frigate Notification Reorganization
 
