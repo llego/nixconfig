@@ -1,16 +1,18 @@
 # HANDOFF
 
-Last updated: 2026-12-31 11:47 UTC
+Last updated: 2027-01-02 12:29 UTC
 
-## Pixel 10 tailnet HTTPS
+## VPS tailnet TCP
 
-Deployed the VPS HTTPS SYN-ACK MSS cap (1100) for Pixel 10 only. The
-phone confirmed NZBGet and Headplane `/admin/` with the test rule after
-repeated loss of the first 1228 bytes. Verified the permanent rule is
-active and removed the temporary rule. No blockers or tracked secrets added.
+Headscale `peer-mtu-enable` alone failed the Pixel browser test. Reverted
+the experiment and replaced the Pixel-only workaround with a VPS-wide
+1100 MSS cap on outbound Tailscale SYNs and SYN-ACKs. Verified one rule
+per IP family after reload and traffic on both counters. Private DNS uses
+IPv4; NZBGet returned 200 and Headplane redirected to login. Forced IPv6
+reached Traefik's IPv4-only allowlist (403). No blockers or secrets added.
 
-Next: check a fresh browser session on mobile data, compare Wi-Fi if it
-recurs, and revisit the cap if the tunnel path or Pixel address changes.
+Next: confirm both sites in a fresh Pixel browser session, compare the
+path MTU off roaming, and revisit the cap when Android supports discovery.
 
 ## Home Assistant Frigate Notification Reorganization
 

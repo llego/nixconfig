@@ -30,6 +30,8 @@ SSH on `vps` is restricted to the tailnet by the host firewall; use `vps.tailnet
 
 Traefik on `vps` serves public `*.cri.su` services and tailnet-only `*.vpn.cri.su` services. Docker services on `crisuflix` publish routes through traefik-kop and Redis, with backend traffic carried over Tailscale. Headscale manages the tailnet and private DNS; Pocket ID provides application OIDC sign-in where configured.
 
+The VPS advertises a TCP MSS of at most 1100 bytes on its Tailscale interface (IPv4 and IPv6). This keeps peer traffic to the VPS within the 1200-byte tunnel limit observed while roaming.
+
 Public routers can opt into human verification with the `captcha-protect` Traefik plugin. The plugin is enabled in the VPS static configuration; protected routers reference a `captcha-protect-*@file` middleware. The public book-analysis demo uses Cloudflare Turnstile, with the secret stored in nix-secrets; the application itself remains unauthenticated behind that challenge.
 
 An additional local Traefik on `crisuflix` provides Home IPv4 and ULA IPv6 routes for home assistant and jellyfin. The public VPS routes remain independent. Local Docker routes opt in with `traefik.instance=home_network`; bridge-networked services also join `traefik-home`. Local Traefik selects that network through its Docker provider default, avoiding a per-container network label that would alter traefik-kop's VPS backend selection. Only intended services should join this network because members can reach one another.

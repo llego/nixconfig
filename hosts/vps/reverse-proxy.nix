@@ -2,19 +2,7 @@
 {config, ...}: let
   net = config.networkVars;
   traefikPort = 8080;
-  # Full-size segments from the Pixel can disappear on the mobile tunnel path.
-  # Advertise a smaller MSS in HTTPS SYN-ACKs so browser TLS handshakes fit.
-  pixelMss = "OUTPUT -o tailscale0 -d ${net.tailnetIPs.pixel10} -p tcp --sport 443 --tcp-flags SYN,ACK SYN,ACK -m comment --comment pixel10-https -j TCPMSS --set-mss 1100";
 in {
-  networking.firewall = {
-    extraCommands = ''
-      iptables -w -t mangle -C ${pixelMss} 2>/dev/null || iptables -w -t mangle -I ${pixelMss}
-    '';
-    extraStopCommands = ''
-      iptables -w -t mangle -D ${pixelMss} 2>/dev/null || true
-    '';
-  };
-
   security.nix-secrets.secrets = {
     traefik-redis-password = {
     };

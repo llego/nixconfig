@@ -3,7 +3,11 @@
   inputs,
   config,
   ...
-}: {
+}: let
+  # Roaming paths can drop tunnel packets above 1200 bytes. Advertise a
+  # smaller MSS in both SYNs and SYN-ACKs so peers send smaller segments.
+  tailnetMss = "OUTPUT -o ${config.services.tailscale.interfaceName} -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --set-mss 1100";
+in {
   system.stateVersion = "24.05";
 
   security.nix-secrets.secrets.tailscale-preauth-vps = {
@@ -14,6 +18,19 @@
     extraSetFlags = [
       "--ssh"
     ];
+  };
+
+  networking.firewall = {
+    extraCommands = ''
+      for cmd in iptables ip6tables; do
+        "$cmd" -w -t mangle -C ${tailnetMss} 2>/dev/null || "$cmd" -w -t mangle -I ${tailnetMss}
+      done
+    '';
+    extraStopCommands = ''
+      for cmd in iptables ip6tables; do
+        "$cmd" -w -t mangle -D ${tailnetMss} 2>/dev/null || true
+      done
+    '';
   };
 
   imports = [

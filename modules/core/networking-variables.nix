@@ -21,12 +21,6 @@
     # IP literals for consumers that cannot use hostnames, such as firewall
     # source matches, DNS listeners, and local bind/readiness checks.
     tailnetIPs = {
-      pixel10 = lib.mkOption {
-        type = lib.types.str;
-        default = "100.64.0.8";
-        description = "Pixel 10 Headscale IPv4 address";
-      };
-
       vps = lib.mkOption {
         type = lib.types.str;
         default = "100.64.0.4";
